@@ -12,12 +12,12 @@ which ones it skipped. The figures, with the result tables they read:
                        Nakanishi et al. 2018 (benchmark_40.csv)
     own_methods        accuracy and ITR vs. window, one row per own session (own.csv)
     own_vs_benchmark   accuracy vs. window of four methods: Benchmark mean ± SEM and
-                       both own sessions (benchmark_6.csv, own.csv)
+                       every own session (benchmark_6.csv, own.csv)
     own_latency        accuracy vs. latency, per session and window (own_latency.csv)
     artifact_ratios    every trial's artifact ratio per subject and session, with the
                        rejection threshold (ratios_benchmark_trials.csv,
                        ratios_own_trials.csv)
-    timing             (a) flip intervals of the flicker in both sessions, (b) the
+    timing             (a) flip intervals of the flicker in each session, (b) the
                        interval SD of every flicker test (timing.csv + the flip logs)
     filter_bank        frequency response of the band-pass and the five sub-bands
                        (needs no results; computed from ssvep/preprocessing.py)
@@ -76,6 +76,7 @@ STYLE = {
 SESSION_STYLES = [
     {"color": INK, "marker": "o", "linestyle": "-"},
     {"color": "#8f8d87", "marker": "s", "linestyle": "--"},
+    {"color": INK_SECONDARY, "marker": "^", "linestyle": ":"},
 ]
 BENCHMARK_STYLE = {"color": COLORS[0], "marker": "D", "linestyle": "-"}
 OWN_LATENCY = 0.14  # s, the latency of the own recordings in Ch. 4 and 6
@@ -279,7 +280,7 @@ def fig_own_vs_benchmark(results: Path):
         ax.set_ylabel("Accuracy")
     for ax in axes[-1]:
         ax.set_xlabel("Window length (s)")
-    legend_below(fig, axes, ncol=3)
+    legend_below(fig, axes, ncol=2)
     fig.get_layout_engine().set(rect=(0, 0.07, 1, 0.93))
     return fig
 
@@ -398,7 +399,7 @@ def fig_timing(results: Path):
     ax.axvline(2 * period_ms, color=INK_SECONDARY, linewidth=0.8, linestyle=":")
     ax.annotate(
         "one refresh\nmissed",
-        (2 * period_ms, 1),
+        (2 * period_ms, 30),
         xytext=(3, 3),
         textcoords="offset points",
         fontsize=8,

@@ -23,10 +23,11 @@ cd "$(dirname "$0")/.."
 
 PY=.venv/bin/python
 OUT=results
-# The own dataset (thesis Sec. 4.1): two 10-block calibrations, both of the author
+# The own dataset (thesis Sec. 4.1): three 10-block calibrations, all of the author
 SESSION1=data/recordings/S02_20261116_195733.npz    # Nov 16
 SESSION2=data/recordings/S01_20261125_184924.npz    # Nov 25
-OWN_LATENCY=0.14         # s, Benchmark's value; neither session has the Nov 10 timestamp lead
+SESSION3=data/recordings/S01_20261127_190432.npz    # Nov 27
+OWN_LATENCY=0.14         # s, Benchmark's value; no session has the Nov 10 timestamp lead
 SUBJECTS=$(seq -s ' ' 1 35)
 
 needed() {  # needed <file>: true if the step that makes <file> must run
@@ -64,25 +65,25 @@ step_benchmark40() {
 step_own() {
   local windows="0.5 1 1.5 2 2.5 3 4"
   if needed $OUT/own.csv; then
-    $PY scripts/compare_methods.py --data recording --recordings $SESSION1 $SESSION2 \
+    $PY scripts/compare_methods.py --data recording --recordings $SESSION1 $SESSION2 $SESSION3 \
       --latency $OWN_LATENCY --windows $windows --name own
   fi
   if needed $OUT/own_raw.csv; then
-    $PY scripts/compare_methods.py --data recording --recordings $SESSION1 $SESSION2 \
+    $PY scripts/compare_methods.py --data recording --recordings $SESSION1 $SESSION2 $SESSION3 \
       --latency $OWN_LATENCY --windows $windows --trial-ratio 0 --channel-ratio 0 \
       --name own_raw
   fi
   if needed $OUT/own_latency.csv; then
-    $PY scripts/latency_sweep.py --recordings $SESSION1 $SESSION2 \
+    $PY scripts/latency_sweep.py --recordings $SESSION1 $SESSION2 $SESSION3 \
       --latencies 0.14 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0 --windows 1 2 \
       --methods CCA FBCCA CCA-norm FBCCA-norm eTRCA FB-eTRCA --name own_latency
   fi
   if needed $OUT/cross_session.csv; then
-    $PY scripts/cross_session.py --recordings $SESSION1 $SESSION2 --windows 1 2 3 \
-      --latencies $OWN_LATENCY $OWN_LATENCY --name cross_session
+    $PY scripts/cross_session.py --recordings $SESSION1 $SESSION2 $SESSION3 --windows 1 2 3 \
+      --latencies $OWN_LATENCY $OWN_LATENCY $OWN_LATENCY --name cross_session
   fi
   if needed $OUT/ratios_own_trials.csv; then
-    $PY scripts/artifact_ratios.py --data recording --recordings $SESSION1 $SESSION2 \
+    $PY scripts/artifact_ratios.py --data recording --recordings $SESSION1 $SESSION2 $SESSION3 \
       --latency $OWN_LATENCY --window 2 --name ratios_own
   fi
 }
@@ -97,7 +98,8 @@ step_online() {
 step_timing() {
   # The own sessions' flip logs (calibration and online) and every flicker test
   $PY scripts/analyse_timing.py data/recordings/S02_20261116_*flips.npz \
-    data/recordings/S01_20261125_*flips.npz results/timing/flicker_*.npz --name timing
+    data/recordings/S01_20261125_*flips.npz \
+    data/recordings/S01_20261127_*flips.npz results/timing/flicker_*.npz --name timing
 }
 
 step_figures() {
