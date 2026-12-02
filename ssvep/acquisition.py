@@ -27,7 +27,14 @@ pull_times.
 from pathlib import Path
 
 import numpy as np
-from pylsl import StreamInfo, StreamInlet, resolve_byprop, proc_clocksync, proc_dejitter, local_clock
+from pylsl import (
+    StreamInfo,
+    StreamInlet,
+    resolve_byprop,
+    proc_clocksync,
+    proc_dejitter,
+    local_clock,
+)
 from collections import deque
 
 CLOCK_WINDOW = 120.0  # s of pulls the clock line is fitted on
@@ -360,7 +367,7 @@ class ClockFit:
             self._index.popleft()
             self._arrival.popleft()
 
-        if  self.fitted_at_ is None or arrival - self.fitted_at_ >= self.refit:
+        if self.fitted_at_ is None or arrival - self.fitted_at_ >= self.refit:
             self.slope_, self.intercept_ = fit_clock(
                 np.array(self._index),
                 np.array(self._arrival),
