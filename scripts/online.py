@@ -35,7 +35,9 @@ One trial (markers and states: ssvep/protocol.py):
                  -> classifier -> speller.select -> answer (trial, selected, new labels)
 Epochs and processing are those of the offline comparison (datasets.load_recording,
 scripts/compare_methods.py), so online the classifier sees what it was trained and
-evaluated on.
+evaluated on. For the same reason the EEG gets its LSL times from when its chunks
+arrive (LiveClock), as load_recording re-stamps a calibration (acquisition.restamp),
+not from the cap's own timestamps.
 """
 
 import argparse
@@ -457,17 +459,50 @@ def wait_for_stream(stream_type: str, name: str | None = None) -> pylsl.StreamIn
             pass
 
 
-def pump(backend: Backend, eeg_inlet, marker_inlet, outlet, cap: list[int]) -> None:
+class LiveClock:
+    """LSL times for the EEG chunks as they arrive, from their arrival times: the
+    online side of acquisition.restamp.
+
+    Every pull that returned EEG goes into an acquisition.ClockFit as (samples received
+    so far, ``now()`` right after the pull), and the pull's samples get the fit's
+    stamps. The recorder saves the same pull points and restamp replays them the same
+    way, so a calibration and the online epochs share one time base: the cap's own
+    timestamps drift against the laptop clock (about 0.7 ms per minute).
+    """
+
+    def __init__(self, fs: float, now=pylsl.local_clock):
+        """``fs``: the stream's nominal rate in Hz. ``now``: the clock that stamps the
+        arrivals, pylsl.local_clock (the markers' clock) unless a test passes its own.
+        """
+        self.fit = acquisition.ClockFit(fs)
+        self.now = now
+        self.received = 0  # EEG samples received so far
+
+    def stamps(self, n: int) -> np.ndarray:
+        """Call right after a pull that returned ``n`` > 0 samples -> their LSL times,
+        (n,) float64."""
+        arrival = self.now()  # first, so nothing else delays it
+        first = self.received
+        self.received += n
+        self.fit.add(self.received, arrival)
+        return self.fit.stamps(first, n)
+
+
+def pump(
+    backend: Backend, eeg_inlet, marker_inlet, outlet, cap: list[int], clock: LiveClock
+) -> None:
     """One pass of the online loop, without waiting: the EEG that has arrived goes into
-    the buffer (its ``cap`` columns), the markers to on_marker, then poll runs. Every
+    the buffer (its ``cap`` columns), with the LSL times ``clock`` gives it instead of
+    the stream's own timestamps; the markers go to on_marker, then poll runs. Every
     message goes out on ``outlet``.
 
     The inlets only need ``pull_chunk(timeout=...)`` and the outlet ``push_sample``, so
     tests can pass stand-ins.
     """
-    samples, timestamps = eeg_inlet.pull_chunk(timeout=0.0)
+    samples, _ = eeg_inlet.pull_chunk(timeout=0.0)
     if samples:
-        backend.buffer.append(np.asarray(samples)[:, cap], timestamps)
+        times = clock.stamps(len(samples))
+        backend.buffer.append(np.asarray(samples)[:, cap], times)
 
     messages = []
     markers, timestamps = marker_inlet.pull_chunk(timeout=0.0)
@@ -503,10 +538,12 @@ def serve(backend: Backend, eeg_type: str, eeg_name: str | None) -> None:
     )
     eeg_inlet = acquisition.open_eeg_inlet(wait_for_stream(eeg_type, eeg_name))
     # The resolved info has no description, the inlet's has the labels
-    cap = cap_indices(acquisition.channel_labels(eeg_inlet.info()))
+    info = eeg_inlet.info()
+    cap = cap_indices(acquisition.channel_labels(info))
+    clock = LiveClock(info.nominal_srate())
     print("Running. Ctrl+C stops the backend and saves the decision log.")
     while True:
-        pump(backend, eeg_inlet, marker_inlet, outlet, cap)
+        pump(backend, eeg_inlet, marker_inlet, outlet, cap, clock)
         time.sleep(LOOP_SLEEP)
 
 
