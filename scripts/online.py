@@ -52,7 +52,7 @@ from sklearn.model_selection import StratifiedKFold, cross_val_predict
 
 from compare_methods import METHODS, prefilter, with_rejection
 from ssvep import acquisition, config, fusion, language, protocol
-from ssvep.datasets import load_recording, recording_freqs
+from ssvep.datasets import load_recording, recording_freqs, recording_times
 from ssvep.preprocessing import crop, notch
 from ssvep.speller import Speller
 
@@ -414,12 +414,13 @@ def replay(path: Path, backend: Backend, chunk: float = 0.02) -> list[str]:
     backend produced, in order.
 
     The CAP_CHANNELS columns of the EEG go into backend.buffer in chunks of ``chunk``
-    s. After each chunk, every marker up to the time of the chunk's last sample goes
-    to on_marker, then poll runs.
+    s, with their LSL times from datasets.recording_times (as load_recording uses).
+    After each chunk, every marker up to the time of the chunk's last sample goes to
+    on_marker, then poll runs.
     """
     with np.load(path) as npz:
         eeg = np.asarray(npz["eeg"])  # (channels, samples)
-        times = np.asarray(npz["eeg_times"])
+        times = recording_times(npz, eeg.shape[1])
         markers = np.asarray(npz["markers"])
         marker_times = np.asarray(npz["marker_times"])
         channels = [str(c) for c in np.asarray(npz["channels"])]

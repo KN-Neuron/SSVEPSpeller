@@ -488,6 +488,34 @@ def test_replay_answers_every_complete_trial_from_the_eeg(tmp_path):
     assert [row["selected"] for row in backend.rows] == [targets[t] for t in complete]
 
 
+def test_replay_uses_the_pull_points_over_eeg_times(tmp_path):
+    """A recording whose eeg_times are 5 s off but whose pull points tell the true
+    times (as Recorder saves them since 2026-12-02) replays correctly; without the pull
+    points, the same wrong eeg_times spoil the decisions."""
+    session = Session(seed=6)
+    targets = [0, 1, 2, 3, 4, 5]
+    for target in targets:
+        session.trial(target)
+    session.save(tmp_path / "rec.npz")
+    with np.load(tmp_path / "rec.npz") as f:
+        data = {key: f[key] for key in f.files}
+    n = data["eeg"].shape[1]
+    counts = np.append(np.arange(5, n, 5), n)
+    data["eeg_times"] = data["eeg_times"] + 5.0
+    np.savez_compressed(tmp_path / "shifted.npz", **data)
+    data["pull_counts"] = counts.astype(np.int64)
+    data["pull_times"] = session.times[counts - 1]
+    np.savez_compressed(tmp_path / "pulls.npz", **data)
+
+    backend = make_backend()
+    got = answers(online.replay(tmp_path / "pulls.npz", backend))
+    assert [s["selected"] for s in got] == targets
+
+    backend = make_backend()
+    got = answers(online.replay(tmp_path / "shifted.npz", backend))
+    assert [s["selected"] for s in got] != targets
+
+
 # --- the online loop and main ------------------------------------------------------
 
 
