@@ -8,7 +8,7 @@
 #
 # Steps (results go to results/, figures to thesis/figures/):
 #   benchmark    35 Benchmark subjects, the 6 speller targets, all methods, with and
-#                without artifact rejection; statistics; artifact ratios   (~25 min)
+#                without artifact rejection; artifact ratios               (~25 min)
 #   benchmark40  35 subjects, all 40 targets, CCA/FBCCA/TRCA family: the check
 #                against Wang et al. 2017 and Nakanishi et al. 2018        (~90 min)
 #   own          both own calibrations: methods vs. window, latency sweep,
@@ -49,7 +49,6 @@ step_benchmark() {
     $PY scripts/compare_methods.py --data benchmark --subjects $SUBJECTS \
       --trial-ratio 0 --channel-ratio 0 --name benchmark_6_raw
   fi
-  $PY scripts/method_stats.py $OUT/benchmark_6.csv
   if needed $OUT/ratios_benchmark_trials.csv; then
     $PY scripts/artifact_ratios.py --data benchmark --subjects $SUBJECTS --window 2 \
       --name ratios_benchmark
