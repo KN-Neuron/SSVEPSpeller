@@ -23,10 +23,9 @@ I compared the classification methods of \cref{ch:processing} on the six speller
 of the Benchmark dataset (\cref{sec:datasets}), with the evaluation method of
 \cref{sec:evaluation}. Below I present the accuracy and \ac{ITR} of the methods against
 the window length on these six targets (\cref{fig:benchmark-methods}), then the same
-comparison on all 40 targets (\cref{fig:benchmark-40}), and a statistical comparison of
-the methods. The results match those of \citet{nakanishi2018trca}, \citet{chen2015fbcca}
+comparison on all 40 targets (\cref{fig:benchmark-40}). The results match those of \citet{nakanishi2018trca}, \citet{chen2015fbcca}
 and \citet{wang2017benchmark}, with \ac{eTRCA} performing better than \ac{TRCA} and
-\ac{FBCCA} better than \ac{CCA}. The best method was \ac{FBeTRCA}, which reached above
+\ac{FBCCA} better than \ac{CCA}. The best method was \ac{FBeTRCA}, which reached more than
 225 bits per minute with a 0.5\,s window. The normalised variants of \ac{CCA} and
 \ac{FBCCA} also performed better than their non-normalised counterparts.
 
@@ -348,7 +347,7 @@ classification time was 11\,ms in seven of the eight runs and 17\,ms in one run 
 spelled them. The two phrases of 16 November come from the phrase set
 of~\citet{mackenzie2003phrase}; I chose the three phrases of 25 November myself. After
 the first of these runs, I also spelled a sentence of my own in free spelling. Free spelling has no ground truth, so it has no accuracy, and the
-sentence is given as I left it, with one wrong letter.
+sentence is given as I left it, with one extra letter.
 
 \begin{table}[htbp]
   \centering
@@ -398,6 +397,52 @@ sentence is given as I left it, with one wrong letter.
            & distilgpt2 & WISH YOU WERE HERE                       & 20  & 95\,\% & 61 \\
            & distilgpt2 & THERE IS NO DARK SIDE OF THE MOON REALLY & 50  & 90\,\% & 154 \\
            & distilgpt2 & IN FACT IT IS ALL BLACK                  & 28  & 96\,\% & 86 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Comparison with other spellers}
+\label{sec:comparison}
+
+My speller reached 88--97\,\% accuracy, which roughly matches that of the other spellers described in 
+the literature. However, I used longer windows for classification, 2\,s in most sessions, 
+whereas the other spellers used 0.3--0.6\,s windows. Dry electrodes make it impossible to reach the same accuracy 
+with short windows, so the \ac{ITR} of my speller is lower than that of the other spellers. My speller reached 
+25--40 bits/min, whereas the other spellers reached 57--325 bits/min. The number of characters per 
+minute was 5.7--16.2, which is lower than in the other spellers, which reached 18.3--36.2 
+characters per minute. The use of word prediction doubled the typing speed without lowering the 
+accuracy.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Online performance of my speller and of the spellers of
+    \cref{sec:spellers,sec:lm-bci}, in copy-spelling except where marked as free
+    spelling. Other spellers: the mean over the subjects as reported in each paper, for
+    \citet{gembler2019dynamic} in the sentence tasks; mine: the range over the runs of
+    \cref{tab:online-runs}. Channels: the \acs*{EEG} channels used, with the electrode
+    type where the paper states it. Characters per minute: typed characters per minute,
+    with the errors corrected; in the copy-spelling of \citet{chen2015highspeed} and
+    \citet{nakanishi2018trca} the speller typed at a fixed pace, so it is not given.
+    MindChat reports keystrokes and time per utterance instead. --: not reported.}
+  \label{tab:speller-comparison}
+  \small
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabularx}{\textwidth}{@{}lrrl>{\raggedright\arraybackslash}Xlll@{}}
+    \toprule
+    Speller & Subjects & Targets & Channels & Suggestions & Accuracy & \acs*{ITR}
+      & Chars \\
+            &          &         &          &             & (\%)     & (bits/min) & per min \\
+    \midrule
+    \citet{chen2015highspeed}         & 12 & 40 & 9       & none            & 91.0 & 267   & --   \\
+    \citet{nakanishi2018trca}         & 20 & 40 & 9       & none            & 89.8 & 325.3 & --   \\
+    \quad free spelling               & 10 & 40 & 9       & none            & --   & 198.7 & 36.2 \\
+    \citet{gembler2019dynamic}        & 12 & 8  & 16, gel & bigram, 3 words & 96.3 & 57.3  & 18.3 \\
+    MindChat~\citep{wang2025mindchat} & 10 & 40 & 9       & GPT-4o, 5 words and 2 sentences
+                                                                            & --   & --    & --   \\
+    \midrule
+    This thesis                       & 1  & 6  & 8, dry  & none            & 91.7--97.1 & 29.7--37.8 & 5.7--7.5  \\
+    This thesis                       & 1  & 6  & 8, dry  & distilgpt2, \mbox{3 words}
+                                                                            & 88.2--96.5 & 25.5--39.9 & 7.7--16.2 \\
     \bottomrule
   \end{tabularx}
 \end{table}

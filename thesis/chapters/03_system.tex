@@ -205,7 +205,7 @@ the same six classes of that dataset (\cref{ch:processing}).
 No harmonic of one target, up to the fifth, coincides with a harmonic of another; the
 closest pairs are 0.4\,Hz apart, for example $3 \times 8.0 = 24.0$\,Hz and
 $2 \times 12.2 = 24.4$\,Hz.
-A known risk of the set is that 8.0, 9.4 and 10.8\,Hz lie in the alpha band, so the
+A known risk of the set is that 8.0, 9.4, 10.8 and 12.2\,Hz lie in the alpha band, so the
 alpha rhythm of a relaxed subject may be mistaken for one of these targets.
 \Cref{fig:luminance} shows the luminance of the slowest and the fastest target.
 
@@ -316,9 +316,9 @@ the 26 letters, space, backspace and three suggestions: five targets give only
 $5 \times 5 = 25$ cells.
 Each extra target is one more class the classifier can confuse, and the signal of the
 cap is weaker than in laboratory recordings: dry electrodes, with their much higher
-impedance, record more noise than wet electrodes~\citep{mathewson2017dry}, and the cap
-has eight channels and no PO electrodes, against the 64 channels of the Benchmark
-dataset~\citep{wang2017benchmark}.
+impedance, record more noise than wet electrodes~\citep{mathewson2017dry}. My cap
+has 16 channels and no PO electrodes, and I use only eight of them for my experiments, whereas the 
+Benchmark dataset has 64 channels and \citet{wang2017benchmark} used nine of them, including five PO electrodes.
 Even with six targets, the offline accuracy on my recordings is lower than on Benchmark
 at the same window length, most of all for short windows (\cref{sec:own-recordings}).
 
@@ -679,16 +679,16 @@ requirement, how it was verified and with what result.
     \midrule
     FR1  & unit tests of the luminance sequence; flicker test on the real screen & met: 8.0--15.0\,Hz, four of the six frequencies not divisors of 120\,Hz (\cref{tab:targets}) \\
     FR2  & flip timestamps of the markers; cued targets recovered from a recording of the simulated stream & met for the markers; the \acs*{EEG} timestamps of the cap led by about 0.5\,s in my first session (\cref{sec:acquisition}) \\
-    FR3  & calibration with the cap & met: 60 trials without dropped frames \\
+    FR3  & calibration with the cap & met: 180 trials, only 12 dropped frames \\
     FR4  & recordings read by the offline analysis & met (\cref{sec:own-recordings}) \\
     FR5  & online session with the cap & met: classification in a median of 11\,ms (\cref{sec:online-results}) \\
     FR6  & unit tests of the speller; simulated copying of 500 phrases & met: every phrase spelled \\
-    FR7  & start-up option; test with the simulated stream; online session & met: 9 of 9 words accepted in the test, 35 words accepted online \\
+    FR7  & start-up option; test with the simulated stream; online session & met: 9 of 9 words accepted in the test, 108 words accepted online across 6 distilgpt2 runs \\
     FR8  & copy-spelling with the cap & met: accuracy from the logs (\cref{sec:online-results}) \\
     FR9  & replay of the online session & met: logged decisions reproduced exactly \\
     \midrule
     NFR1 & flip logs of every session & partly met: 3 of 9 runs without dropped frames; 63 of 1064 trials (5.9\,\%) with dropped frames, without a loss of accuracy (\cref{sec:timing-results}) \\
-    NFR2 & times in the decision logs; suggestions over the whole phrase set & met: online, classification at most 22\,ms and suggestions at most 74\,ms (\cref{sec:online-results}); over the phrase set, suggestions at most 141\,ms \\
+    NFR2 & times in the decision logs; suggestions over the whole phrase set & met: online, classification at most 68\,ms and suggestions at most 197\,ms (\cref{sec:online-results}); over the phrase set\\
     NFR3 & one package for both paths; replay against the offline comparison & met: 239 of 240 \acs*{CCA} and \acs*{FBCCA} decisions identical \\
     NFR4 & simulated stream, replay, tests of the whole system & met \\
     NFR5 & all measurements on the laptop of \cref{sec:hardware} & met \\

@@ -12,7 +12,7 @@ This chapter describes the datasets and the methods I used to process the \ac{EE
 and classify them into the six targets: the Benchmark dataset~\citep{wang2017benchmark} and
 my own recordings, the preprocessing pipeline (notch filter, band-pass filter, filter bank),
 the classifiers, and the evaluation method (cross-validation, accuracy and \ac{ITR} against
-window length, statistical tests). The classifiers are \ac{CCA},
+window length). The classifiers are \ac{CCA},
 \ac{FBCCA} and their normalised variants, \ac{TRCA}, \ac{eTRCA} and \ac{FBeTRCA}, and a
 baseline that classifies the \ac{PSD} with \ac{LDA}.
 
@@ -34,18 +34,17 @@ visual latency used by \citet{wang2017benchmark} and \citet{nakanishi2018trca}.
 
 To check my implementations of \ac{CCA}, \ac{FBCCA} and the \ac{TRCA} family against the
 literature, I also ran them on all 40 targets of the Benchmark dataset, with windows from
-0.25 to 1\,s. The ranking of the methods and the best window lengths agreed with the results 
-of \citet{nakanishi2018trca} with TRCA methods getting the best performance (\cref{sec:benchmark}).
+0.25 to 2\,s. The ranking of the methods and the best window lengths agreed with the results 
+of \citet{nakanishi2018trca}, with the \ac{TRCA} methods performing best (\cref{sec:benchmark}).
 
-I also recorded my own data with the cap described in \cref{sec:hardware}, in two sessions
+I also recorded my own data with the cap described in \cref{sec:hardware}, in 4 sessions
 on different days with myself as the subject. Each session followed the calibration protocol
 of \cref{sec:calibration}: ten blocks of six trials, one trial per target in random order.
 Each trial consists of a 2\,s cue and 5\,s of flicker. It is cut into a 6\,s epoch with the
 same layout as a Benchmark epoch: 0.5\,s before the flicker onset, the 5\,s of flicker and
 0.5\,s after it, so the same processing runs on both datasets. The analysis window starts
-0.7\,s after the onset marker instead of 0.14\,s, because in the first session the timestamps
-of the cap ran about 0.5\,s ahead of the markers (\cref{sec:acquisition}). In my online sessions 
-I found out that the best latency was in fact 0.14\,s using a window sweep on calibration data.
+0.14\,s after the flicker onset. In my online sessions I found that the best latency was in fact 0.14\,s using 
+a latency sweep on calibration data.
 
 \section{Preprocessing}
 \label{sec:preprocessing}
@@ -265,8 +264,7 @@ evidence against the target, and squaring it would turn it into evidence for it.
 correlation is never negative, so squaring loses nothing there. The target with the highest
 score is selected.
 
-\ac{TRCA} and its extensions need calibration data from the same session: trained on the
-calibration of my other session, they were much less accurate than within one session
+\ac{TRCA} and its extensions need calibration data from the same session
 (\cref{sec:own-recordings}). They also need at least two training
 trials per target, because \ac{TRCA} cannot compute a filter with only one trial. Finally, 
 they require test windows of the same length and start as the training windows, and precise onset 
@@ -392,23 +390,11 @@ classifier is fitted on the calibration data.
 To determine the best window length for each method, I repeated the whole leave-one-block-out
 evaluation for a range of window lengths, cutting windows of different lengths out of the same
 trials. Every window starts at the stimulus onset plus the visual latency, 0.14\,s for the
-Benchmark dataset and second recording, and 0.7\,s for my first recording (\cref{sec:datasets}). For the Benchmark
+Benchmark dataset and 0.14\,s for 3 of 4 of my recordings (\cref{sec:datasets}). For the Benchmark
 dataset, the window lengths are 0.25 to 2\,s in steps of 0.25\,s. For my recordings, they are
-0.5 to 3\,s in steps of 0.5\,s, and 4\,s: a window that starts 0.7\,s after the onset must end
-before the flicker stops 5\,s after it, so it can be at most 4.3\,s long. A longer window
+0.5 to 3\,s in steps of 0.5\,s, and 4\,s: a window that starts 0.14\,s after the onset must end
+before the flicker stops 5\,s after it, so it can be at most 4.86\,s long. A longer window
 contains more cycles of the stimulus, so the accuracy rises with the window length, but so
 does the time per selection $T_\mathrm{sel} = T + 0.5$\,s. The \ac{ITR} therefore peaks at an
 intermediate window length, and I take the window with the highest \ac{ITR} as the best window
 of a method.
-
-To compare the methods on the Benchmark dataset, I used tests on ranks, which do not assume
-normally distributed values: the accuracies are bounded by one, and many subjects reach it.
-For every window length, and once more with every method at its best window, a Friedman
-test~\citep{friedman1937ranks} checks whether the methods differ at all, with the 35 subjects
-as blocks. Its effect size is Kendall's coefficient of concordance, the Friedman statistic
-scaled to the range from 0, when the subjects rank the methods at random, to 1, when they all
-rank them in the same order. Two-sided Wilcoxon signed-rank tests~\citep{wilcoxon1945} then
-compare every pair of methods, and their p-values are corrected for the 28 pairs with the
-method of \citet{holm1979}, which keeps the probability of any false positive among the pairs
-below 5\,\%. The tests were computed with SciPy~\citep{virtanen2020scipy}. My own recordings,
-two sessions of one subject, are described without statistical tests.

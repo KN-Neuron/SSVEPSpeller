@@ -6,20 +6,17 @@
 \chapter{Discussion and conclusions}
 \label{ch:conclusions}
 
-In this chapter I discuss the result of my study, the limitations of my work and 
+In this chapter I discuss the results of my study, the limitations of my work and 
 possible future directions.
-
-\section{Discussion}
-\label{sec:discussion}
 
 \section{Limitations}
 \label{sec:limitations}
 
-There are 4 main limitations of this work. 
+There are four main limitations of this work. 
 
 First, the system was tested online only on myself, so there is no proof that the results are transferable 
-to other users, however, different classification methods have been evaluated on 35 subjects in offline experiments 
-from the benchmark dataset~\citep{wang2017benchmark} \cref{sec:benchmark} and the results show that the methods used in this work are
+to other users. However, different classification methods have been evaluated on 35 subjects in offline experiments 
+from the Benchmark dataset~\citep{wang2017benchmark} (see \cref{sec:benchmark}), and the results show that the methods used in this work are
 effective.
 
 Second, the system was tested with a cap with dry electrodes and no PO electrodes, which is not optimal for \ac{SSVEP} detection. 
@@ -28,23 +25,23 @@ Adding the missing electrodes would presumably improve the accuracy of the syste
 Third, the suggestions are only available in English, because the language model used in this work is trained on English text. 
 Expanding the system to other languages would require using a different language model, which is a non-trivial task.
 
-Finally, the methods based on \ac{TRCA} are unreliable in online runs due to brain access clock drift, which is a problem for 
-methods that depend on the phase of the response and therefore on precise onset markers such as the TRCA 
-family of methods. One of possible solutions to this problem would be to synchronise the clocks 
-by restamping the EEG data with LSL local clock, however, this would require a significant change in 
+Finally, the methods based on \ac{TRCA} are unreliable in online runs due to the clock drift of the BrainAccess cap, which is a problem for 
+methods that depend on the phase of the response and therefore on precise onset markers, such as the \ac{TRCA} 
+family of methods. One possible solution to this problem would be to synchronise the clocks 
+by restamping the \ac{EEG} data with the \ac{LSL} local clock. However, this would require a significant change in 
 the architecture of the system and is beyond the scope of this work.
 
 \section{Conclusions}
 \label{sec:conclusions}
 
 The result of this study is a functional real-time \ac{BCI} speller that uses \ac{SSVEP} 
-to decode the user's intent. Speller presents a 2 level menu with 6 targets at frequencies from 8 to 15\,Hz.
-Every stimulus event is timestamped on the lsl clock. System can run on a consumer grade laptop with a low 
-cost EEG amplifier and dry electrodes. The speller was tested online on myself, and the results show that it is possible to spell with a high accuracy and speed.
+to decode the user's intent. The speller presents a two-level menu with six targets at frequencies from 8 to 15\,Hz.
+Every stimulus event is timestamped on the \ac{LSL} clock. The system can run on a consumer-grade laptop with a low-cost 
+\ac{EEG} amplifier and dry electrodes. The speller was tested online on myself, and the results show that it is possible to spell with high accuracy and speed.
 
-The speller takes advantage of language model to double down selections 
-per character by providing user with 3 suggestions, which improves the spelling experience without decreasing the accuracy of the system. 
-System provides an optional fusion model, that combines the classification score with the language model score 
-that aims to improve the accuracy and correct the errors made by the \ac{SSVEP} classifier. Fusion model 
-is particularly useful in scenarios where classification window is shorter than 2 seconds, because 
+The speller takes advantage of a language model to halve the number of selections 
+per character by providing the user with three suggestions, which improves the spelling experience without decreasing the accuracy of the system. 
+The system provides an optional fusion model that combines the classification score with the language model score 
+and aims to improve the accuracy and correct the errors made by the \ac{SSVEP} classifier. The fusion model 
+is particularly useful in scenarios where the classification window is shorter than 2\,s, because 
 the accuracy of classification is lower and the language model can help to correct the errors.

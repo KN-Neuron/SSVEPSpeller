@@ -8,27 +8,27 @@
 \chapter{Language model integration}
 \label{ch:language}
 
-In this chapter I will focus on integrating a language model into the \ac{BCI} system. 
+In this chapter I focus on integrating a language model into the \ac{BCI} system. 
 The language model is used to improve the overall \ac{ITR} by reducing the number of 
 keystrokes required to type a word, and by correcting misclassifications made by the classifier.
 
 \section{Why a language model}
 \label{sec:why-lm}
 
-Despite the fact, that \ac{ITR} and accuracy results from the benchmark dataset were 
-very promising, and classification methods from TRCA family were able to achieve over 
-90\% accuracy over a 0.5 s window, the data collected from my offline experiments showed that 
-those numbers are unreachable on consumer-grade EEG devices on such a small time window. The main reason for this 
-is the low \ac{SNR} of the EEG signal. This leads to a high number of 
+Despite the fact that the \ac{ITR} and accuracy results from the Benchmark dataset were 
+very promising, and classification methods from the \ac{TRCA} family were able to achieve over 
+90\,\% accuracy with a 0.5\,s window, the data collected from my offline experiments showed that 
+those numbers are unreachable on consumer-grade \ac{EEG} devices with such a short window. The main reason for this 
+is the low \ac{SNR} of the \ac{EEG} signal. This leads to a high number of 
 misclassifications, which in turn leads to a low \ac{ITR}. 
 
 My solution to this problem is to integrate a language model into the \ac{BCI} system.
 The language model has two roles here:
 \begin{enumerate}
-    \item It can predict the next words based on current context, top 3 suggestions 
+    \item It can predict the next words based on the current context. The top three suggestions 
     are displayed to the user, and the user can select one of them instead of spelling the whole word.
     \item It is a part of a fusion model, which combines the output of the classifier 
-    with the output of the language model to predict next target. 
+    with the output of the language model to predict the next target. 
     This way, even if the classifier misclassifies the target, the language model can correct it based on the context.
 \end{enumerate}
 
@@ -69,9 +69,9 @@ typed: accepting it would only add a space, which the space cell already does.
 
 The problem, however, is that since the unigram model does not take the context into 
 account, it can suggest words that are not relevant to the current sentence. 
-For example, after each space the model will always suggest words "THE", "TO", "AND" 
+For example, after each space the model always suggests the words \enquote{THE}, \enquote{TO} and \enquote{AND} 
 because they are the most frequent words in the English language, even if they do 
-not make sense in the current context. To solve this problem, I will use a transformer 
+not make sense in the current context. To solve this problem, I use a transformer 
 model to re-rank the suggestions based on the context.
 
 \section{Transformer re-ranking}
@@ -86,7 +86,7 @@ word several. The model is small enough to run in real time on the laptop's proc
 within the 0.5\,s gaze shift. It has 81.9 million parameters, compared to 124 million
 in the smallest GPT-2, from which it was distilled, and 1.5 billion in the
 largest~\citep{radford2019gpt2,distilgpt2card}. It was trained on OpenWebTextCorpus, an
-open reproduction of the WebText data set used to train GPT-2~\citep{distilgpt2card},
+open reproduction of the WebText dataset used to train GPT-2~\citep{distilgpt2card},
 with knowledge distillation: the smaller model learns to reproduce the predictions of
 the larger one, which makes it smaller and faster~\citep{sanh2019distilbert}.
 
@@ -117,7 +117,7 @@ model and re-ranks them by their score from \cref{eq:lm-score}. The three best
 candidates are then displayed to the user. This way, the suggestions are not only the
 most frequent words, but also the ones that make sense in the current context.
 
-The limit of this approach is that reranker can only rerank the top 30 candidates from 
+The limit of this approach is that the re-ranker can only re-rank the top 30 candidates from 
 the unigram model. If the correct word is not among them, it will not be suggested. 
 This may sometimes happen with rare words.
 
