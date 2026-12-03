@@ -687,7 +687,7 @@ requirement, how it was verified and with what result.
     FR8  & copy-spelling with the cap & met: accuracy from the logs (\cref{sec:online-results}) \\
     FR9  & replay of the online session & met: logged decisions reproduced exactly \\
     \midrule
-    NFR1 & flip logs of every session & met in the calibrations (no dropped frames); one dropped frame in 98 online trials (\cref{sec:timing-results}) \\
+    NFR1 & flip logs of every session & partly met: 3 of 9 runs without dropped frames; 63 of 1064 trials (5.9\,\%) with dropped frames, without a loss of accuracy (\cref{sec:timing-results}) \\
     NFR2 & times in the decision logs; suggestions over the whole phrase set & met: online, classification at most 22\,ms and suggestions at most 74\,ms (\cref{sec:online-results}); over the phrase set, suggestions at most 141\,ms \\
     NFR3 & one package for both paths; replay against the offline comparison & met: 239 of 240 \acs*{CCA} and \acs*{FBCCA} decisions identical \\
     NFR4 & simulated stream, replay, tests of the whole system & met \\

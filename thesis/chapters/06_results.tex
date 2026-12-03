@@ -7,51 +7,351 @@
 \chapter{Experiments and results}
 \label{ch:results}
 
+In this chapter I present the results of the offline and online experiments. I first
+compare the classification methods on the Benchmark dataset (\cref{sec:benchmark}), then
+I present the stimulus timing measurements (\cref{sec:timing-results}) and the results on
+my own recordings (\cref{sec:own-recordings}), and evaluate the language model in
+simulation (\cref{sec:lm-evaluation}). Finally, I describe the online copy-spelling
+experiment (\cref{sec:online-experiment}) and present its results, including the
+comparison of the conditions with and without word prediction
+(\cref{sec:online-results}).
+
 \section{Benchmark comparison}
 \label{sec:benchmark}
+
+I compared the classification methods of \cref{ch:processing} on the six speller targets
+of the Benchmark dataset (\cref{sec:datasets}), with the evaluation method of
+\cref{sec:evaluation}. Below I present the accuracy and \ac{ITR} of the methods against
+the window length on 6 selected targets, then I present the same comparison on all 40 targets, and a statistical comparison of
+the methods. The results match those of \citet{nakanishi2018trca}, \citet{chen2015fbcca} and \citet{wang2017benchmark}, 
+with eTRCA performing better than TRCA and FBCCA performing better than CCA. The best method is eTRCA with the filter bank, 
+which reached above 225 bits per minute on a 0.5\,s window.
+Another observation is that the normalised variants of FBCCA and CCA perform better than 
+their non-normalised counterparts
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/benchmark_methods.pdf}
+  \caption{Accuracy and \acs*{ITR} against the window length on the six speller targets
+    of the Benchmark dataset: mean over the 35 subjects, with a $\pm$SEM band.}
+  \label{fig:benchmark-methods}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/benchmark_40.pdf}
+  \caption{As \cref{fig:benchmark-methods}, on all 40 targets of the Benchmark dataset.}
+  \label{fig:benchmark-40}
+\end{figure}
+
 
 \section{Stimulus timing}
 \label{sec:timing-results}
 
+To check the timing requirement NFR1 (\cref{tab:requirements}), I saved the flip
+timestamps of every calibration and online run of my three sessions
+(\cref{sec:own-recordings,sec:online-experiment}), and ran a 30\,s flicker test before
+each session (\cref{sec:stimulus}). \Cref{fig:timing} shows the flip intervals in these
+sessions and the standard deviation of the flip intervals in every flicker test. All
+flicker tests before the sessions passed; the failed tests in \cref{fig:timing}b are from
+October and early November, before these sessions. Only 63 of the 1064 trials in these
+sessions (5.9\,\%) had dropped frames: 12 of 180 in the calibrations and 51 of 884 online.
+The dropped frames came in bursts: 114 of the 151 dropped frames in the run without
+suggestions on 25 November fell in a single trial. Online, the accuracy was 94\,\% on the
+50 cued trials with dropped frames and 93\,\% on the 712 cued trials without.
+
+In these sessions, the refresh rate was 119.7\,Hz, slightly below the nominal 120\,Hz.
+Dropped frames were about as frequent in the calibrations as online (6.7 and 5.8\,\% of
+the trials), so the backend, which runs only online (\cref{sec:architecture}), is not
+their main cause. The standard deviation of the flip intervals stayed below the
+0.3\,ms criterion of \cref{sec:stimulus} in every run except the four with the most
+dropped frames, where it reached 0.30--0.49\,ms, because each dropped frame adds an
+interval of two refresh periods.
+
+In summary, NFR1 was only partly met: three of the nine runs had no dropped frames (the
+calibration of 16 November and two online runs). The dropped frames, however, did not
+lower the accuracy, because a dropped frame skips one sample of the stimulus without
+shifting the phase of the rest of the trial (\cref{sec:stimulus}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/timing.pdf}
+  \caption{Display timing (\cref{sec:stimulus}): (a)~flip intervals during the flicker
+    in each of my three sessions, calibration and online runs together; (b)~standard
+    deviation of the flip intervals in each flicker test.}
+  \label{fig:timing}
+\end{figure}
+
 \section{Own recordings}
 \label{sec:own-recordings}
+
+I recorded three calibration sessions on myself, on different days
+(\cref{sec:datasets,sec:calibration}). Below I present the accuracy and \ac{ITR} of the
+methods in each session and compare them with the Benchmark dataset. Then I present a
+latency sweep on my recordings, and finally the effect of the artifact rejection
+(\cref{sec:evaluation}) on both datasets.
+
+The accuracy of all classification methods is lower on my own recordings than on the benchmark dataset.
+The gap is larger at shorter window lengths, but with increasing window length the accuracy of my recordings approaches that of the benchmark dataset.
+The reason for this is most likely that the cap I used has dry electrodes and has no PO electrodes that are important for SSVEP.
+
+% Methods against the window length, per session
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/own_methods.pdf}
+  \caption{Accuracy and \acs*{ITR} against the window length in each of my sessions.}
+  \label{fig:own-methods}
+\end{figure}
+
+% Own data against Benchmark: how much longer the cap needs
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/own_vs_benchmark.pdf}
+  \caption{Accuracy against the window length in my sessions and in the Benchmark
+    dataset (mean over the 35 subjects, with a $\pm$SEM band), for four of the methods.}
+  \label{fig:own-vs-benchmark}
+\end{figure}
 
 \section{Language model evaluation}
 \label{sec:lm-evaluation}
 
+In order to evaluate the performance of language model suggestions I ran 2 simulations.
+First one is the copy-spelling of the 500 phrases of \citet{mackenzie2003phrase} with a perfect 
+classifier in three conditions: without suggestions, with the unigram model
+(\cref{sec:completion}) and with the distilgpt2 re-ranking (\cref{sec:reranking}). 
+The second simulation is the copy-spelling of the first 100 phrases of \citet{mackenzie2003phrase}
+with a simulated classifier of accuracy in the range 70-100\%, in the same three conditions.
+
+The main measure of performance was the number of selections per character, and the keystroke savings, defined as
+\begin{equation}
+  \text{keystroke savings} = 1 - \frac{\text{selections with suggestions}}{\text{selections without suggestions}}.
+\end{equation}
+
+In the first simulation the average number of selections per character was 2.00 without 
+suggestions (two levels per character, \cref{sec:layout}), 1.23 with the unigram model 
+(savings 39\,\%) and 0.99 with distilgpt2 (savings 51\,\%).
+
+In the second simulation the suggestions saved number of selections per character at every accuracy from 70 to 100\,\% in 
+both cases: with unigram and with distilgpt2. At every accuracy distilgpt2 needed 
+fewer selections than the unigram model. The reason for this is context, which distilgpt2 uses 
+to rerank the suggestions, \cref{sec:reranking}. The keystroke savings of distilgpt2 against no 
+suggestions were 49\,\% at 100\,\%, 47\,\% at 90\,\%, 45\,\% at 80\,\%, 35\,\% at 75\,\% and 15\,\% at 70\,\%. 
+The keystroke savings of the unigram model were 39, 37, 33, 22 and 6\,\% respectively. Below about 80\,\% the saving falls quickly. 
+The online accuracies of 88--97\,\% (\cref{sec:online-overview}) lie where the saving is close to its maximum.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/ks_accuracy.pdf}
+  \caption{Selections per character in the simulated copy spelling of the first 100
+    phrases of the phrase set of \citet{mackenzie2003phrase}, against the accuracy of
+    the simulated classifier: without suggestions, with the unigram model
+    (\cref{sec:completion}) and with the distilgpt2 re-ranking (\cref{sec:reranking}).
+    Each phrase was copied twice at every accuracy; a wrong decision selected one of
+    the other five targets at random. At 70\,\% accuracy, 20 of the 200 copies with
+    the unigram model, 14 with distilgpt2 and one without suggestions stopped at the
+    limit of 400 selections, so the values there are lower bounds.}
+  \label{fig:ks-accuracy}
+\end{figure}
+
 \section{Online experiment}
 \label{sec:online-experiment}
 
+The first online session was on 16 November 2026, with the suggestions of
+distilgpt2~\citep{distilgpt2card} (\cref{sec:reranking}). It served as a general test of
+the online system: I spelled only two phrases from the phrase set
+of~\citet{mackenzie2003phrase}, at a latency of 0.6\,s (\cref{sec:evaluation}).
+
+The second session was on 25 November 2026. After the calibration, I ran a latency sweep
+on it to find the best latency for the online runs, and chose 0.14\,s. I then spelled three phrases with the distilgpt2 suggestions and then the same
+three phrases without suggestions, so that the two conditions can be compared phrase by
+phrase. After the first of these runs, I also spelled a sentence of my own in free
+spelling.
+
+The third session was on 27 November 2026, with the same protocol as the second one. I
+started with the calibration, followed by a latency sweep, which again gave 0.14\,s. This
+time I spelled the three phrases first without suggestions and then with the distilgpt2
+suggestions. Finally, I spelled the same three phrases with the suggestions and the
+fusion of the classifier scores with the language model prior (\cref{sec:fusion}).
+
+In each of these three sessions I used \ac{FBCCA}-norm, the normalised \ac{FBCCA}
+(\cref{sec:cca}), with a 2\,s window. I did not use a \ac{TRCA}-based method online
+because, although these methods were the most accurate on my recordings at short windows
+(\cref{fig:own-methods}), they depend on the phase of the response and therefore on
+precise onset markers (\cref{sec:trca}). This is a problem because my system has two
+sources of timestamps: the event markers, such as \texttt{stim\_on} and
+\texttt{stim\_off} (\cref{tab:markers}), come from the \ac{GUI} and use the local clock of
+\ac{LSL}~\citep{kothe2025lsl}, while the \ac{EEG} timestamps come from the amplifier and
+follow its own clock. As a result, I noticed that the longer the system runs, the less
+reliable the \ac{TRCA}-based methods are, because the drift between the two clocks grows
+with every minute.
+
+I ran a fourth session on 1 December 2026, to test the system with a 1\,s window. I used
+the same protocol as in the previous sessions, but this time I first spelled the three
+phrases with the distilgpt2 suggestions and the fusion (\cref{sec:fusion}), and then again
+with the suggestions alone.
+
+In every run I measured the accuracy on cued selections, the number of selections per
+character and the number of correct characters per minute. In the runs with the fusion, I
+also report the decisions that the classifier alone would have made, to show how much the
+fusion changed the result.
+
+The main limitation of the online experiment is that I was its only participant, so the
+results may not generalise to other users.
+
 \section{Online results}
 \label{sec:online-results}
-% Numbers moved here from Ch. 3 (2026-11-23); Ch. 3 now points to this section for them.
-% Nov 16 online session:
-% - latency 0.6 s, chosen from a sweep over the calibration of the same session
-% - answer delay (end of flicker -> answer): median 1.19 s, above the bound
-%   tau + 0.5 s = 1.1 s, so the EEG timestamps did not lead the markers that day
-% - classification: median 11 ms (max 22 ms); transformer suggestions whenever the
-%   text changed: median 26 ms (max 74 ms), a small part of the wait
-% - time per selection, onset to onset, used for the online ITR: 4.2 s =
-%   0.5 s gaze shift + 2 s flicker + 1.2 s wait + 0.5 s feedback
+
+\subsection{Overview of the runs}
+\label{sec:online-overview}
+
+Every FBCCA-norm run finished with an accuracy of 88--97\,\%, an \acs*{ITR} of 25--40 bits/min and 5.7--16.2 
+correct characters per minute. The fastest run was on 1 December without fusion, with 92.8\,\% accuracy 
+and 16.2 correct characters per minute. The lowest scoring run was on 16 November, with 88.2\,\% accuracy, 
+which was made at a latency of 0.6\,s; The reason for this is wrong latency, because at 0.14\,s the same 
+trials replay at 96.8\,\% accuracy. The online accuracy is a few points below the calibration cross-validation 
+of the same day (25 November: 98\,\% at 2\,s against 92--93\,\% online; 27 November: 97\,\% 
+against 91--97\,\% online). The online \acs*{ITR} is about half the offline one (25 November: 
+58 against 31 bits/min), because $T_\mathrm{sel}$ is the measured 3.7--4.2\,s, not 
+$T + 0.5$\,s = 2.5\,s: gaze shift 0.5 + flicker 2 + wait 0.7--1.2 + feedback 0.5\,s.
+
+On December 1 I also tried to use FB-eTRCA during online run, however, despite reaching 97\,\% accuracy in the 
+calibration cross-validation, it turned out to be unreliable in online setting. The reason for this has 
+been explained in \cref{sec:online-experiment}. The FB-eTRCA runs on 1 December reached 57\,\% (4 of 7 cued) 
+and 74\,\% (17 of 23) at 2\,s, 62.5\,\% (40 of 64) at 1\,s, and 14\,\% (1 of 7) at 1\,s with fusion; I stopped 
+each run before it finished a phrase.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Online runs, all with \acs*{FBCCA}-norm, in the order I ran them. Accuracy:
+    the share of cued selections that the speller decided correctly. $T_\mathrm{sel}$:
+    the median time from one flicker onset to the next, which the \acs*{ITR}
+    (\cref{eq:itr}) uses. Selections per character: all selections of the copied
+    phrases over their length; without suggestions, at least two (\cref{sec:layout}).
+    Characters per minute: correctly typed characters over the time of the phrases. On
+    1 December the window was 1\,s, but the flicker still lasted 2\,s.}
+  \label{tab:online-runs}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}Xrrrrrrr@{}}
+    \toprule
+    Date & Suggestions & Window & Latency & Accuracy & $T_\mathrm{sel}$ & \acs*{ITR}
+      & Sel.\ per & Chars \\
+         &             & (s)    & (s)     &          & (s) & (bits/min) & char & per min \\
+    \midrule
+    16 Nov & distilgpt2          & 2 & 0.6  & 88.2\,\% & 4.21 & 25.5 & 1.85 & 7.7 \\
+    \midrule
+    25 Nov & distilgpt2          & 2 & 0.14 & 92.8\,\% & 4.00 & 30.6 & 1.21 & 12.4 \\
+           & none                & 2 & 0.14 & 91.7\,\% & 4.00 & 29.7 & 2.62 & 5.7 \\
+    \midrule
+    27 Nov & none                & 2 & 0.14 & 97.1\,\% & 3.70 & 37.8 & 2.15 & 7.5 \\
+           & distilgpt2          & 2 & 0.14 & 96.5\,\% & 3.78 & 36.2 & 1.06 & 14.9 \\
+           & distilgpt2 + fusion & 2 & 0.14 & 90.6\,\% & 3.76 & 30.6 & 1.36 & 11.7 \\
+    \midrule
+    1 Dec  & distilgpt2 + fusion & 1 & 0.3  & 90.1\,\% & 3.08 & 36.8 & 1.26 & 15.4 \\
+           & distilgpt2          & 1 & 0.3  & 92.8\,\% & 3.07 & 39.9 & 1.21 & 16.2 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Word prediction}
+\label{sec:prediction-results}
+
+Based on collected results from the 25 and 27 November runs, the word prediction suggestions 
+significantly improved typing speed without compromising accuracy. On 25 November, when 
+suggestions were presented first, the typing speed increased from 5.7 to 12.4 characters per minute, 
+with selections per character dropping from 2.62 to 1.21. Similarly, on 27 November, when suggestions 
+were presented second, the typing speed increased from 7.5 to 14.9 characters per minute, with selections per 
+character dropping from 2.15 to 1.06. The accuracy remained consistent across both conditions (92.8\% vs. 91.7\% and 
+96.5\% vs. 97.1\%), indicating that the use of suggestions did not negatively impact performance.
+
+\subsection{Fusion}
+\label{sec:fusion-results}
+
+The fusion of the standard classifier with language model priors changed few decisions.
+On 27 November, the fusion corrected one error of the classifier but turned three correct 
+decisions into errors. On 1 December, the fusion corrected four errors but turned one 
+correct decision into an error. In both cases, fusion was tested on same phrases. 
+Fusion performed better on December 1, because the classification window was reduced to 
+1 second, which increased the number of errors made by the classifier. The fusion was 
+able to correct more errors in this case.
+
+\begin{table}[htbp]
+  \centering
+  \caption{The runs with the fusion (\cref{sec:fusion}): correct decisions on cued
+    selections of the classifier alone and with the fusion, on the same trials. Fixed:
+    errors of the classifier that the fusion corrected; broken: correct decisions of
+    the classifier that the fusion turned into errors.}
+  \label{tab:fusion}
+  \small
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    Date & Window (s) & Cued & Classifier alone & With fusion & Fixed / broken \\
+    \midrule
+    27 Nov & 2 & 106 & 98 (92.5\,\%) & 96 (90.6\,\%) & 1 / 3 \\
+    1 Dec  & 1 & 101 & 88 (87.1\,\%) & 91 (90.1\,\%) & 4 / 1 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Timing of the online system}
+\label{sec:online-timing}
+
+In every run, the answer of the backend came after the earliest possible time
+$\tau + 0.5$\,s, where $\tau$ is the time from the onset of the flicker to the end of the gaze shift. 
+On 1 December, however, the answer came before the end of the flicker, because the 1\,s window 
+ended before the 2\,s flicker did. classification median was ranging 11ms in 7 out of 8 runs. 
+In one run, on 27 november the median was 17ms. The maximum classification time was 68ms in one run, 
+and the maximum suggestion time was 197ms in one run. 
+The computing time of the classifier and the suggestions 
+was well within the 0.5\,s gaze shift, so NFR2 was met.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Timing of the online runs. Answer delay: the median time from the end of the
+    flicker to the answer of the backend, which waits for the whole online epoch
+    (\cref{eq:online-epoch}); on 1 December the 1\,s window ended before the 2\,s
+    flicker. Classifying and suggesting: the median and maximum computing time per
+    selection, for the suggestions only when the text changed.}
+  \label{tab:online-timing}
+  \small
+  \begin{tabular}{@{}llrrr@{}}
+    \toprule
+    Date & Suggestions & Answer delay & Classifying & Suggesting \\
+         &             & (s)          & (ms, median / max) & (ms, median / max) \\
+    \midrule
+    16 Nov & distilgpt2          & 1.19 & 11 / 22 & 26 / 74 \\
+    \midrule
+    25 Nov & distilgpt2          & 0.78 & 11 / 20 & 24 / 88 \\
+           & none                & 0.78 & 11 / 68 & -- \\
+    \midrule
+    27 Nov & none                & 0.69 & 11 / 20 & -- \\
+           & distilgpt2          & 0.74 & 17 / 64 & 73 / 197 \\
+           & distilgpt2 + fusion & 0.73 & 11 / 65 & 34 / 149 \\
+    \midrule
+    1 Dec  & distilgpt2 + fusion & 0.05 & 11 / 63 & 43 / 182 \\
+           & distilgpt2          & 0.02 & 11 / 27 & 31 / 54 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 \subsection{Spelled sentences}
 \label{sec:spelled-sentences}
 
 \Cref{tab:spelled-sentences} lists every sentence I spelled online, in the order I
 spelled them. The two phrases of 16 November come from the phrase set
-of~\citet{mackenzie2003phrase}; on that day I stopped after two of the three planned
-phrases. I chose the three phrases of 25 November myself and copied them twice, first
-with distilgpt2 suggestions and then without suggestions, so the two conditions can be
-compared phrase by phrase. After the first of these runs I also spelled a sentence of my
+of~\citet{mackenzie2003phrase}. I chose the three phrases of 25 November myself. 
+After the first of these runs I also spelled a sentence of my
 own in free spelling. Free spelling has no ground truth, so it has no accuracy, and the
 sentence is given as I left it, with one wrong letter.
 
-\begin{table}[tb]
+\begin{table}[htbp]
   \centering
   \caption{Sentences I spelled online. Selections: all selections the phrase took,
     including errors and their corrections. Accuracy: the share of cued selections
-    that the classifier decided correctly. Time: from the first flicker onset of the
-    phrase to the end of its last selection.}
+    that the speller decided correctly. Time: from the first flicker onset of the
+    phrase to the end of its last selection. Distilgpt2 + fusion: the decisions combined
+    the classifier scores with the prior of the language model (\cref{sec:fusion}). On
+    1 December the window was 1\,s instead of 2\,s.}
   \label{tab:spelled-sentences}
   \small
   \begin{tabularx}{\textwidth}{@{}ll>{\raggedright\arraybackslash}Xrrr@{}}
@@ -70,9 +370,28 @@ sentence is given as I left it, with one wrong letter.
            & none       & WISH YOU WERE HERE                       & 42  & 95\,\% & 168 \\
            & none       & THERE IS NO DARK SIDE OF THE MOON REALLY & 108 & 90\,\% & 432 \\
            & none       & IN FACT IT IS ALL BLACK                  & 62  & 92\,\% & 248 \\
+    \midrule
+    27 Nov & none       & WISH YOU WERE HERE                       & 40  & 98\,\% & 148 \\
+           & none       & THERE IS NO DARK SIDE OF THE MOON REALLY & 88  & 95\,\% & 326 \\
+           & none       & IN FACT IT IS ALL BLACK                  & 46  & 100\,\% & 170 \\
+    \addlinespace
+           & distilgpt2 & WISH YOU WERE HERE                       & 20  & 95\,\% & 76 \\
+           & distilgpt2 & THERE IS NO DARK SIDE OF THE MOON REALLY & 38  & 97\,\% & 144 \\
+           & distilgpt2 & IN FACT IT IS ALL BLACK                  & 28  & 96\,\% & 106 \\
+    \addlinespace
+           & distilgpt2 + fusion & WISH YOU WERE HERE              & 22  & 95\,\% & 84 \\
+           & distilgpt2 + fusion & THERE IS NO DARK SIDE OF THE MOON REALLY
+                                                                 & 56  & 87\,\% & 211 \\
+           & distilgpt2 + fusion & IN FACT IT IS ALL BLACK         & 32  & 94\,\% & 120 \\
+    \midrule
+    1 Dec  & distilgpt2 + fusion & WISH YOU WERE HERE              & 28  & 82\,\% & 88 \\
+           & distilgpt2 + fusion & THERE IS NO DARK SIDE OF THE MOON REALLY
+                                                                 & 42  & 93\,\% & 129 \\
+           & distilgpt2 + fusion & IN FACT IT IS ALL BLACK         & 32  & 94\,\% & 98 \\
+    \addlinespace
+           & distilgpt2 & WISH YOU WERE HERE                       & 20  & 95\,\% & 61 \\
+           & distilgpt2 & THERE IS NO DARK SIDE OF THE MOON REALLY & 50  & 90\,\% & 154 \\
+           & distilgpt2 & IN FACT IT IS ALL BLACK                  & 28  & 96\,\% & 86 \\
     \bottomrule
   \end{tabularx}
 \end{table}
-
-\section{Language model results}
-\label{sec:lm-results}

@@ -21,6 +21,8 @@ which ones it skipped. The figures, with the result tables they read:
                        interval SD of every flicker test (timing.csv + the flip logs)
     filter_bank        frequency response of the band-pass and the five sub-bands
                        (needs no results; computed from ssvep/preprocessing.py)
+    ks_accuracy        selections per character vs. the simulated classifier
+                       accuracy, per suggestion condition (keystroke_savings_sim.csv)
 """
 
 import argparse
@@ -81,6 +83,8 @@ SESSION_STYLES = [
 BENCHMARK_STYLE = {"color": COLORS[0], "marker": "D", "linestyle": "-"}
 OWN_LATENCY = 0.14  # s, the latency of the own recordings in Ch. 4 and 6
 COMPARED_METHODS = ["CCA", "FBCCA-norm", "eTRCA", "FB-eTRCA"]  # own_vs_benchmark
+# keystroke_savings.py's suggestion conditions -> legend labels (the names of Ch. 6)
+SUGGESTION_LABELS = {"none": "none", "unigram": "unigram", "gpt2": "distilgpt2"}
 
 
 # --- helpers ---------------------------------------------------------------------
@@ -491,6 +495,28 @@ def fig_filter_bank(results: Path):
     return fig
 
 
+def fig_ks_accuracy(results: Path):
+    df = pd.read_csv(results / "keystroke_savings_sim.csv")
+    fig, ax = plt.subplots(figsize=(WIDTH, 2.6), layout="constrained")
+    for i, (condition, label) in enumerate(SUGGESTION_LABELS.items()):
+        part = df[df["condition"] == condition].groupby("accuracy")
+        per_char = part["selections"].sum() / part["n_chars"].sum()
+        ax.plot(
+            per_char.index,
+            per_char.values,
+            color=COLORS[i],
+            marker=MARKERS[i],
+            label=label,
+        )
+    ax.set(
+        xlabel="Classifier accuracy",
+        ylabel="Selections per character",
+        ylim=(0, None),
+    )
+    ax.legend(frameon=False, title="Suggestions", alignment="left")
+    return fig
+
+
 FIGURES = {
     "benchmark_methods": (fig_benchmark_methods, ["benchmark_6.csv"]),
     "benchmark_40": (fig_benchmark_40, ["benchmark_40.csv"]),
@@ -503,6 +529,7 @@ FIGURES = {
     ),
     "timing": (fig_timing, ["timing.csv"]),
     "filter_bank": (fig_filter_bank, []),
+    "ks_accuracy": (fig_ks_accuracy, ["keystroke_savings_sim.csv"]),
 }
 
 

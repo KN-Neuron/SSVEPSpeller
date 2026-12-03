@@ -52,6 +52,21 @@
 \usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit}
 \usepackage{enumitem}
 \usepackage{xurl}
+% Every figure and table stays in its own section: placeins puts a float barrier at
+% each \section, and flafter never places a float before the point where it is defined
+% (so never above its section heading).
+\usepackage[section]{placeins}
+\usepackage{flafter}
+% Looser float limits than the LaTeX defaults (a bottom float could take only 30 % of a
+% page), so a figure fits on the page where it is defined instead of waiting for the
+% next one and leaving a gap before the section barrier.
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.7}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
 
 %% OBSŁUGA BIBLIOGRAFII (bibliography: natbib is loaded at the top of this file)
 \bibliographystyle{unsrtnat} % numbered in order of first citation, like the template's sorting=none
