@@ -19,15 +19,16 @@ def write_session_log(
 ):
     """A session flip log as calibration.py saves it: per trial 20 cue flips, then
     ``n_flicker`` flicker flips and the stim_off flip, 1/R apart (plus jitter), with
-    a 1.5 s gap before the next trial. ``skip`` = (trial, flip): that flicker flip
-    lands one refresh late (a dropped frame)."""
+    a 1.5 s gap before the next trial. ``skip`` = (trial, flip), or a list of them:
+    that flicker flip lands one refresh late (a dropped frame)."""
     rng = np.random.default_rng(seed)
+    skips = [skip] if isinstance(skip, tuple) else list(skip or [])
     times, trials, phases = [], [], []
     t = 100.0
     for trial in range(n_trials):
         for phase, n in [(CUE, 20), (FLICKER, n_flicker), (OFF, 1)]:
             for i in range(n):
-                if skip == (trial, i) and phase == FLICKER:
+                if (trial, i) in skips and phase == FLICKER:
                     t += 1 / R
                 times.append(t + rng.normal(0, jitter_ms / 1000))
                 trials.append(trial)
@@ -85,6 +86,7 @@ def test_a_clean_session_has_no_dropped_frames(tmp_path):
     write_session_log(path)
     row = analyse_timing.summarize(path)
     assert row["n_dropped"] == 0 and row["verdict"] == "ok"
+    assert row["n_trials_dropped"] == 0
     assert row["mean_interval_ms"] == pytest.approx(1000 / R, abs=0.01)
     assert row["sd_interval_ms"] < 0.3
     assert row["kind"] == "calibration" and row["date"] == "2026-11-16"
@@ -100,6 +102,16 @@ def test_a_late_flip_is_one_dropped_frame(tmp_path):
     assert row["kind"] == "online"
 
 
+def test_trials_with_dropped_frames_are_counted_once_each(tmp_path):
+    """Two dropped frames in trial 1 and one in trial 2: 3 dropped frames, 2 trials."""
+    path = tmp_path / "s_20261116_120000_online_flips.npz"
+    write_session_log(path, n_trials=4, skip=[(1, 10), (1, 30), (2, 5)])
+    row = analyse_timing.summarize(path)
+    assert (row["n_dropped"], row["n_trials_dropped"], row["n_trials"]) == (3, 2, 4)
+    parts, rate, _ = analyse_timing.trial_intervals(path)
+    assert analyse_timing.dropped_per_trial(parts, rate).tolist() == [0, 2, 1, 0]
+
+
 def test_flicker_tests_use_every_interval_and_judge_the_spread(tmp_path):
     clean, shaky = (
         tmp_path / "flicker_20261104_1.npz",
@@ -109,6 +121,7 @@ def test_flicker_tests_use_every_interval_and_judge_the_spread(tmp_path):
     write_flicker_test(shaky, sd_ms=1.0, seed=1)
     row = analyse_timing.summarize(clean)
     assert (row["n_intervals"], row["n_trials"], row["verdict"]) == (599, 1, "ok")
+    assert row["n_trials_dropped"] == 0
     assert "sd" in analyse_timing.summarize(shaky)["verdict"]
 
 

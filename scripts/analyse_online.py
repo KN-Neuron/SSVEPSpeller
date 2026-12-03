@@ -21,8 +21,10 @@ online.py writes these options next to every new decision log (<log>.json).
 Output:
   results/<name>_runs.csv     one row per run: cued selections and accuracy, median
       time per selection (onset to onset), ITR with that time, answer delay after the
-      flicker, dropped frames, classification and suggestion times, words accepted,
-      phrases done, correctly typed characters and characters per minute
+      flicker, dropped frames, the cued selections (and correct ones) in trials with
+      dropped frames, in a fusion run the classifier's own correct decisions and the
+      errors the fusion fixed and caused, classification and suggestion times, words
+      accepted, phrases done, correctly typed characters and characters per minute
   results/<name>_phrases.csv  one row per copy phrase: selections, accuracy, done,
       correct characters, time, characters per minute, selections per character, and
       the selections the phrase needs without errors and without suggestions
@@ -140,6 +142,13 @@ def summarize_run(run: dict) -> tuple[dict, list[dict]]:
     scored = log[log["target"].notna() & log["selected"].notna()]
     n_correct = int((scored["selected"] == scored["target"]).sum())
     accuracy = n_correct / len(scored) if len(scored) else np.nan
+    late = scored[scored["n_dropped"].fillna(0) > 0]  # trials with dropped frames
+    eeg_correct = fixed = broken = np.nan  # a fusion run: the classifier alone
+    if run["fusion"] and "selected_eeg" in scored:
+        eeg = scored["selected_eeg"] == scored["target"]
+        fused = scored["selected"] == scored["target"]
+        eeg_correct = int(eeg.sum())
+        fixed, broken = int((fused & ~eeg).sum()), int((eeg & ~fused).sum())
     delay = (gui["answer"] - gui["stim_off"]).dropna()
     both = log[log["gui_selected"].notna()]
     mismatches = int((both["gui_selected"] != both["selected"]).sum())
@@ -203,6 +212,11 @@ def summarize_run(run: dict) -> tuple[dict, list[dict]]:
         "answer_delay_s": float(delay.median()),
         "answer_delay_min_s": float(delay.min()),
         "dropped_frames": int(gui["n_dropped"].sum()),
+        "cued_dropped": len(late),
+        "correct_dropped": int((late["selected"] == late["target"]).sum()),
+        "eeg_correct": eeg_correct,
+        "fusion_fixed": fixed,
+        "fusion_broken": broken,
         "classify_ms_median": float(log["classify_ms"].median()),
         "classify_ms_max": float(log["classify_ms"].max()),
         "select_ms_median": float(changed.median()) if len(changed) else np.nan,

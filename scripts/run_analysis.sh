@@ -10,12 +10,14 @@
 #   benchmark    35 Benchmark subjects, the 6 speller targets, all methods, with and
 #                without artifact rejection; statistics; artifact ratios   (~25 min)
 #   benchmark40  35 subjects, all 40 targets, CCA/FBCCA/TRCA family: the check
-#                against Nakanishi et al. 2018                              (~40 min)
+#                against Wang et al. 2017 and Nakanishi et al. 2018        (~90 min)
 #   own          both own calibrations: methods vs. window, latency sweep,
 #                cross-session transfer, artifact ratios                    (~5 min)
 #   online       every online run (data/online_runs.csv), replayed at other
 #                latencies                                                  (~3 min)
 #   timing       flip logs of the own sessions and the flicker tests        (seconds)
+#   keystroke    copying the 500 phrases with and without suggestions, then
+#                100 phrases with simulated classifier errors               (~40 min)
 #   figures      thesis/figures/make_results.py: every figure whose results exist
 # A step is skipped if its main result file exists, unless FORCE=1.
 set -euo pipefail
@@ -57,7 +59,7 @@ step_benchmark() {
 step_benchmark40() {
   if needed $OUT/benchmark_40.csv; then
     $PY scripts/compare_methods.py --data benchmark --targets all --subjects $SUBJECTS \
-      --methods CCA FBCCA TRCA eTRCA FB-eTRCA --windows 0.25 0.5 0.75 1.0 \
+      --methods CCA FBCCA TRCA eTRCA FB-eTRCA --windows 0.25 0.5 0.75 1.0 1.25 1.5 1.75 2.0 \
       --name benchmark_40
   fi
 }
@@ -96,10 +98,19 @@ step_online() {
 }
 
 step_timing() {
-  # The own sessions' flip logs (calibration and online) and every flicker test
+  # The own sessions' flip logs (calibration and online) and every flicker test up to
+  # them (the December sessions are not part of the thesis results)
   $PY scripts/analyse_timing.py data/recordings/S02_20261116_*flips.npz \
     data/recordings/S01_20261125_*flips.npz \
-    data/recordings/S01_20261127_*flips.npz results/timing/flicker_*.npz --name timing
+    data/recordings/S01_20261127_*flips.npz \
+    results/timing/flicker_202610*.npz results/timing/flicker_202611*.npz --name timing
+}
+
+step_keystroke() {
+  if needed $OUT/keystroke_savings_sim.csv; then
+    $PY scripts/keystroke_savings.py --accuracies 0.7 0.75 0.8 0.85 0.9 0.95 1.0 \
+      --name keystroke_savings
+  fi
 }
 
 step_figures() {
@@ -107,10 +118,10 @@ step_figures() {
 }
 
 steps=("$@")
-[ ${#steps[@]} -eq 0 ] && steps=(benchmark benchmark40 own online timing figures)
+[ ${#steps[@]} -eq 0 ] && steps=(benchmark benchmark40 own online timing keystroke figures)
 for step in "${steps[@]}"; do
   case $step in
-    benchmark | benchmark40 | own | online | timing | figures)
+    benchmark | benchmark40 | own | online | timing | keystroke | figures)
       echo "=== $step ==="; "step_$step" ;;
     *) echo "Unknown step: $step"; exit 1 ;;
   esac

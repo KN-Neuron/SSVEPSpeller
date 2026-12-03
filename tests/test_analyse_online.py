@@ -138,6 +138,41 @@ def test_summarize_run_counts_accuracy_time_and_characters(tmp_path):
     assert row["minutes"] == pytest.approx((8 + 6) * T_SEL / 60)
 
 
+def test_cued_selections_in_trials_with_dropped_frames_are_counted(tmp_path):
+    """Dropped frames in trial 1 (correct), trial 3 (wrong) and trial 13 (no ground
+    truth): two cued selections in such trials, one of them correct."""
+    run = write_run(tmp_path, ROWS)
+    row, _ = analyse_online.summarize_run(run)
+    assert (row["cued_dropped"], row["correct_dropped"]) == (1, 1)  # trial 1 only
+
+    gui = pd.read_csv(run["online"])
+    gui.loc[[3, 13], "n_dropped"] = [2, 5]
+    gui.to_csv(run["online"], index=False)
+    row, _ = analyse_online.summarize_run(run)
+    assert (row["cued_dropped"], row["correct_dropped"]) == (2, 1)
+    assert row["dropped_frames"] == 8
+
+
+def test_a_fusion_run_counts_the_errors_the_fusion_fixed_and_caused(tmp_path):
+    """The classifier alone was wrong in trial 1 (the fusion fixed it), right in trial
+    3 (the fusion broke it), wrong with the fusion in trial 5 (both wrong), and its
+    choice in trial 13 has no ground truth: 11 of 13 correct alone, 1 fixed, 1 broken.
+    """
+    run = write_run(tmp_path, ROWS)
+    backend = pd.read_csv(run["backend"])
+    backend["selected_eeg"] = backend["selected"]
+    backend.loc[[1, 3, 13], "selected_eeg"] = [0, 3, 4]
+    backend.to_csv(run["backend"], index=False)
+
+    row, _ = analyse_online.summarize_run(run)  # not a fusion run: no counts
+    assert np.isnan(row["eeg_correct"]) and np.isnan(row["fusion_fixed"])
+
+    row, _ = analyse_online.summarize_run({**run, "fusion": True})
+    assert (row["eeg_correct"], row["correct"]) == (11, 11)
+    assert (row["fusion_fixed"], row["fusion_broken"]) == (1, 1)
+    assert row["condition"] == "gpt2-fusion"
+
+
 def test_a_mismatch_between_gui_and_backend_is_counted(tmp_path):
     run = write_run(tmp_path, ROWS[:3])
     gui = pd.read_csv(run["online"])
