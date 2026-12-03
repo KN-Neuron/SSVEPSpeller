@@ -54,6 +54,24 @@ def write_results(results: Path) -> None:
                 "ratio": rng.lognormal(0.3, 0.2, 12 * len(subjects)),
             }
         ).to_csv(results / f"ratios_{name}_trials.csv", index=False)
+    pd.DataFrame(
+        [
+            (accuracy, rep, phrase, 20, condition, selections, True)
+            for accuracy in [0.7, 0.9, 1.0]
+            for rep in [0, 1]
+            for phrase in [0, 1]
+            for condition, selections in [("none", 60), ("unigram", 45), ("gpt2", 30)]
+        ],
+        columns=[
+            "accuracy",
+            "rep",
+            "phrase_id",
+            "n_chars",
+            "condition",
+            "selections",
+            "done",
+        ],
+    ).to_csv(results / "keystroke_savings_sim.csv", index=False)
 
     period = 1 / config.REFRESH_RATE
     session = results / "s_20261116_120000_flips.npz"
