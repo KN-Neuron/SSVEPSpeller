@@ -22,12 +22,13 @@ comparison of the conditions with and without word prediction
 I compared the classification methods of \cref{ch:processing} on the six speller targets
 of the Benchmark dataset (\cref{sec:datasets}), with the evaluation method of
 \cref{sec:evaluation}. Below I present the accuracy and \ac{ITR} of the methods against
-the window length on 6 selected targets, then I present the same comparison on all 40 targets, and a statistical comparison of
-the methods. The results match those of \citet{nakanishi2018trca}, \citet{chen2015fbcca} and \citet{wang2017benchmark}, 
-with eTRCA performing better than TRCA and FBCCA performing better than CCA. The best method is eTRCA with the filter bank, 
-which reached above 225 bits per minute on a 0.5\,s window.
-Another observation is that the normalised variants of FBCCA and CCA perform better than 
-their non-normalised counterparts
+the window length on these six targets (\cref{fig:benchmark-methods}), then the same
+comparison on all 40 targets (\cref{fig:benchmark-40}), and a statistical comparison of
+the methods. The results match those of \citet{nakanishi2018trca}, \citet{chen2015fbcca}
+and \citet{wang2017benchmark}, with \ac{eTRCA} performing better than \ac{TRCA} and
+\ac{FBCCA} better than \ac{CCA}. The best method was \ac{FBeTRCA}, which reached above
+225 bits per minute with a 0.5\,s window. The normalised variants of \ac{CCA} and
+\ac{FBCCA} also performed better than their non-normalised counterparts.
 
 \begin{figure}[htbp]
   \centering
@@ -87,13 +88,14 @@ shifting the phase of the rest of the trial (\cref{sec:stimulus}).
 
 I recorded three calibration sessions on myself, on different days
 (\cref{sec:datasets,sec:calibration}). Below I present the accuracy and \ac{ITR} of the
-methods in each session and compare them with the Benchmark dataset. Then I present a
-latency sweep on my recordings, and finally the effect of the artifact rejection
-(\cref{sec:evaluation}) on both datasets.
+methods in each session and compare them with the Benchmark dataset.
 
-The accuracy of all classification methods is lower on my own recordings than on the benchmark dataset.
-The gap is larger at shorter window lengths, but with increasing window length the accuracy of my recordings approaches that of the benchmark dataset.
-The reason for this is most likely that the cap I used has dry electrodes and has no PO electrodes that are important for SSVEP.
+The accuracy of all classification methods is lower on my own recordings than on the
+Benchmark dataset (\cref{fig:own-vs-benchmark}). The gap is largest at short windows and
+shrinks as the window grows, so that at long windows the accuracy on my recordings
+approaches that on the Benchmark dataset. The most likely reason is that my cap has dry
+electrodes and no parieto-occipital (PO) electrodes, which are important for recording
+the \ac{SSVEP}.
 
 % Methods against the window length, per session
 \begin{figure}[htbp]
@@ -115,34 +117,36 @@ The reason for this is most likely that the cap I used has dry electrodes and ha
 \section{Language model evaluation}
 \label{sec:lm-evaluation}
 
-In order to evaluate the performance of language model suggestions I ran 2 simulations.
-First one is the copy-spelling of the 500 phrases of \citet{mackenzie2003phrase} with a perfect 
-classifier in three conditions: without suggestions, with the unigram model
-(\cref{sec:completion}) and with the distilgpt2 re-ranking (\cref{sec:reranking}). 
-The second simulation is the copy-spelling of the first 100 phrases of \citet{mackenzie2003phrase}
-with a simulated classifier of accuracy in the range 70-100\%, in the same three conditions.
+To evaluate the suggestions of the \ac{LM}, I ran two simulations. The first was the
+copy-spelling of the 500 phrases of \citet{mackenzie2003phrase} with a perfect
+classifier, in three conditions: without suggestions, with the unigram model
+(\cref{sec:completion}) and with the distilgpt2 re-ranking (\cref{sec:reranking}). The
+second was the copy-spelling of the first 100 phrases of the same set, in the same three
+conditions, with a simulated classifier whose accuracy ranged from 70 to 100\,\%.
 
-The main measure of performance was the number of selections per character, and the keystroke savings, defined as
+The measures were the number of selections per character and the keystroke savings,
+defined as
 \begin{equation}
   \text{keystroke savings} = 1 - \frac{\text{selections with suggestions}}{\text{selections without suggestions}}.
 \end{equation}
 
-In the first simulation the average number of selections per character was 2.00 without 
-suggestions (two levels per character, \cref{sec:layout}), 1.23 with the unigram model 
-(savings 39\,\%) and 0.99 with distilgpt2 (savings 51\,\%).
+In the first simulation, the average number of selections per character was 2.00
+without suggestions (two levels per character, \cref{sec:layout}), 1.23 with the unigram
+model (keystroke savings of 39\,\%) and 0.99 with distilgpt2 (51\,\%).
 
-In the second simulation the suggestions saved number of selections per character at every accuracy from 70 to 100\,\% in 
-both cases: with unigram and with distilgpt2. At every accuracy distilgpt2 needed 
-fewer selections than the unigram model. The reason for this is context, which distilgpt2 uses 
-to rerank the suggestions, \cref{sec:reranking}. The keystroke savings of distilgpt2 against no 
-suggestions were 49\,\% at 100\,\%, 47\,\% at 90\,\%, 45\,\% at 80\,\%, 35\,\% at 75\,\% and 15\,\% at 70\,\%. 
-The keystroke savings of the unigram model were 39, 37, 33, 22 and 6\,\% respectively. Below about 80\,\% the saving falls quickly. 
-The online accuracies of 88--97\,\% (\cref{sec:online-overview}) lie where the saving is close to its maximum.
+In the second simulation (\cref{fig:ks-accuracy}), both the unigram model and distilgpt2
+reduced the number of selections per character at every accuracy from 70 to 100\,\%. At
+every accuracy, distilgpt2 needed fewer selections than the unigram model, because it
+uses the context to re-rank the suggestions (\cref{sec:reranking}). The keystroke savings
+of distilgpt2 were 49, 47, 45, 35 and 15\,\% at accuracies of 100, 90, 80, 75 and
+70\,\%, and those of the unigram model 39, 37, 33, 22 and 6\,\%. Below about 80\,\%, the
+savings fall quickly. The online accuracies of 88--97\,\% (\cref{sec:online-overview})
+lie where the savings are close to their maximum.
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{figures/ks_accuracy.pdf}
-  \caption{Selections per character in the simulated copy spelling of the first 100
+  \caption{Selections per character in the simulated copy-spelling of the first 100
     phrases of the phrase set of \citet{mackenzie2003phrase}, against the accuracy of
     the simulated classifier: without suggestions, with the unigram model
     (\cref{sec:completion}) and with the distilgpt2 re-ranking (\cref{sec:reranking}).
@@ -162,35 +166,35 @@ the online system: I spelled only two phrases from the phrase set
 of~\citet{mackenzie2003phrase}, at a latency of 0.6\,s (\cref{sec:evaluation}).
 
 The second session was on 25 November 2026. After the calibration, I ran a latency sweep
-on it to find the best latency for the online runs, and chose 0.14\,s. I then spelled three phrases with the distilgpt2 suggestions and then the same
-three phrases without suggestions, so that the two conditions can be compared phrase by
-phrase. After the first of these runs, I also spelled a sentence of my own in free
-spelling.
+on it to find the best latency for the online runs, and chose 0.14\,s. I then spelled
+three phrases with the distilgpt2 suggestions, followed by the same three phrases without
+suggestions, so that the two conditions could be compared phrase by phrase. After the
+first of these runs, I also spelled a sentence of my own in free spelling.
 
 The third session was on 27 November 2026, with the same protocol as the second one. I
 started with the calibration, followed by a latency sweep, which again gave 0.14\,s. This
 time I spelled the three phrases first without suggestions and then with the distilgpt2
 suggestions. Finally, I spelled the same three phrases with the suggestions and the
-fusion of the classifier scores with the language model prior (\cref{sec:fusion}).
+fusion of the classifier scores with the \ac{LM} prior (\cref{sec:fusion}).
 
 In each of these three sessions I used \ac{FBCCA}-norm, the normalised \ac{FBCCA}
-(\cref{sec:cca}), with a 2\,s window. I did not use a \ac{TRCA}-based method online
-because, although these methods were the most accurate on my recordings at short windows
-(\cref{fig:own-methods}), they depend on the phase of the response and therefore on
-precise onset markers (\cref{sec:trca}). This is a problem because my system has two
+(\cref{sec:cca}), with a 2\,s window. I did not use a \ac{TRCA}-based method in these
+sessions because, although these methods were the most accurate on my recordings at
+short windows (\cref{fig:own-methods}), they depend on the phase of the response and
+therefore on precise onset markers (\cref{sec:trca}). This is a problem because my system has two
 sources of timestamps: the event markers, such as \texttt{stim\_on} and
 \texttt{stim\_off} (\cref{tab:markers}), come from the \ac{GUI} and use the local clock of
 \ac{LSL}~\citep{kothe2025lsl}, while the \ac{EEG} timestamps come from the amplifier and
-follow its own clock. As a result, I noticed that the longer the system runs, the less
-reliable the \ac{TRCA}-based methods are, because the drift between the two clocks grows
+follow its own clock. I noticed that the longer the system runs, the less reliable the
+\ac{TRCA}-based methods become, probably because the drift between the two clocks grows
 with every minute.
 
-I ran a fourth session on 1 December 2026, to test the system with a 1\,s window. I used
+I ran a fourth session on 1 December 2026 to test the system with a 1\,s window. I used
 the same protocol as in the previous sessions, but this time I first spelled the three
 phrases with the distilgpt2 suggestions and the fusion (\cref{sec:fusion}), and then again
 with the suggestions alone.
 
-In every run I measured the accuracy on cued selections, the number of selections per
+In every run, I measured the accuracy on cued selections, the number of selections per
 character and the number of correct characters per minute. In the runs with the fusion, I
 also report the decisions that the classifier alone would have made, to show how much the
 fusion changed the result.
@@ -204,21 +208,25 @@ results may not generalise to other users.
 \subsection{Overview of the runs}
 \label{sec:online-overview}
 
-Every FBCCA-norm run finished with an accuracy of 88--97\,\%, an \acs*{ITR} of 25--40 bits/min and 5.7--16.2 
-correct characters per minute. The fastest run was on 1 December without fusion, with 92.8\,\% accuracy 
-and 16.2 correct characters per minute. The lowest scoring run was on 16 November, with 88.2\,\% accuracy, 
-which was made at a latency of 0.6\,s; The reason for this is wrong latency, because at 0.14\,s the same 
-trials replay at 96.8\,\% accuracy. The online accuracy is a few points below the calibration cross-validation 
-of the same day (25 November: 98\,\% at 2\,s against 92--93\,\% online; 27 November: 97\,\% 
-against 91--97\,\% online). The online \acs*{ITR} is about half the offline one (25 November: 
-58 against 31 bits/min), because $T_\mathrm{sel}$ is the measured 3.7--4.2\,s, not 
-$T + 0.5$\,s = 2.5\,s: gaze shift 0.5 + flicker 2 + wait 0.7--1.2 + feedback 0.5\,s.
+Every \ac{FBCCA}-norm run finished with an accuracy of 88--97\,\%, an \ac{ITR} of
+25--40 bits/min and 5.7--16.2 correct characters per minute (\cref{tab:online-runs}). The
+fastest run was the one without fusion on 1 December, with 92.8\,\% accuracy and 16.2
+correct characters per minute. The least accurate run was the one on 16 November, with
+88.2\,\%, which used a latency of 0.6\,s. The cause was this latency: replayed at
+0.14\,s, the same trials reach 96.8\,\% accuracy. The online accuracy was a few points
+below the calibration cross-validation of the same day (25 November: 98\,\% at 2\,s
+against 92--93\,\% online; 27 November: 97\,\% against 91--97\,\% online). The online
+\ac{ITR} was about half the offline one (25 November: 31 against 58 bits/min), because
+$T_\mathrm{sel}$ is the measured 3.7--4.2\,s instead of $T + 0.5\,\mathrm{s} = 2.5$\,s:
+a selection takes a 0.5\,s gaze shift, 2\,s of flicker, 0.7--1.2\,s of waiting for the
+answer and 0.5\,s of feedback.
 
-On December 1 I also tried to use FB-eTRCA during online run, however, despite reaching 97\,\% accuracy in the 
-calibration cross-validation, it turned out to be unreliable in online setting. The reason for this has 
-been explained in \cref{sec:online-experiment}. The FB-eTRCA runs on 1 December reached 57\,\% (4 of 7 cued) 
-and 74\,\% (17 of 23) at 2\,s, 62.5\,\% (40 of 64) at 1\,s, and 14\,\% (1 of 7) at 1\,s with fusion; I stopped 
-each run before it finished a phrase.
+On 1 December, I also tried \ac{FBeTRCA} online. Although it reached 97\,\% accuracy in
+the cross-validation of that day's calibration, it was unreliable online, for the reason
+discussed in \cref{sec:online-experiment}. Its runs reached 57\,\% (4 of 7 cued
+selections) and 74\,\% (17 of 23) with a 2\,s window, 62.5\,\% (40 of 64) with a 1\,s
+window, and 14\,\% (1 of 7) with a 1\,s window and the fusion. I stopped each run before
+it finished a phrase.
 
 \begin{table}[htbp]
   \centering
@@ -256,24 +264,25 @@ each run before it finished a phrase.
 \subsection{Word prediction}
 \label{sec:prediction-results}
 
-Based on collected results from the 25 and 27 November runs, the word prediction suggestions 
-significantly improved typing speed without compromising accuracy. On 25 November, when 
-suggestions were presented first, the typing speed increased from 5.7 to 12.4 characters per minute, 
-with selections per character dropping from 2.62 to 1.21. Similarly, on 27 November, when suggestions 
-were presented second, the typing speed increased from 7.5 to 14.9 characters per minute, with selections per 
-character dropping from 2.15 to 1.06. The accuracy remained consistent across both conditions (92.8\% vs. 91.7\% and 
-96.5\% vs. 97.1\%), indicating that the use of suggestions did not negatively impact performance.
+In the runs of 25 and 27 November, the word suggestions about doubled the typing speed
+without lowering the accuracy. On 25 November, when the run with suggestions came first,
+the typing speed increased from 5.7 to 12.4 characters per minute, and the number of
+selections per character dropped from 2.62 to 1.21. On 27 November, when the run with
+suggestions came second, the typing speed increased from 7.5 to 14.9 characters per
+minute, and the number of selections per character dropped from 2.15 to 1.06. The
+accuracy was similar in both conditions (92.8 against 91.7\,\% on 25 November and 96.5
+against 97.1\,\% on 27 November).
 
 \subsection{Fusion}
 \label{sec:fusion-results}
 
-The fusion of the standard classifier with language model priors changed few decisions.
-On 27 November, the fusion corrected one error of the classifier but turned three correct 
-decisions into errors. On 1 December, the fusion corrected four errors but turned one 
-correct decision into an error. In both cases, fusion was tested on same phrases. 
-Fusion performed better on December 1, because the classification window was reduced to 
-1 second, which increased the number of errors made by the classifier. The fusion was 
-able to correct more errors in this case.
+The fusion of the classifier scores with the \ac{LM} prior changed only a few decisions
+(\cref{tab:fusion}). On 27 November, it corrected one error of the classifier but turned
+three correct decisions into errors. On 1 December, it corrected four errors but turned
+one correct decision into an error. In both sessions, the fusion was tested on the same
+three phrases. The fusion performed better on 1 December because the window was shortened
+to 1\,s, which increased the number of errors of the classifier and so left more errors
+for the fusion to correct.
 
 \begin{table}[htbp]
   \centering
@@ -297,13 +306,11 @@ able to correct more errors in this case.
 \label{sec:online-timing}
 
 In every run, the answer of the backend came after the earliest possible time
-$\tau + 0.5$\,s, where $\tau$ is the time from the onset of the flicker to the end of the gaze shift. 
-On 1 December, however, the answer came before the end of the flicker, because the 1\,s window 
-ended before the 2\,s flicker did. classification median was ranging 11ms in 7 out of 8 runs. 
-In one run, on 27 november the median was 17ms. The maximum classification time was 68ms in one run, 
-and the maximum suggestion time was 197ms in one run. 
-The computing time of the classifier and the suggestions 
-was well within the 0.5\,s gaze shift, so NFR2 was met.
+$\tau + 0.5$\,s, where $\tau$ is the visual latency (\cref{tab:online-timing}). On 1 December, however, the answer came slightly after the 
+end of the flicker, because the 1\,s window ended before the 2\,s flicker did. The median
+classification time was 11\,ms in seven of the eight runs and 17\,ms in one run on
+27 November. The longest classification took 68\,ms and the longest suggestion update
+197\,ms. These computing times were well within the 0.5\,s gaze shift, so NFR2 was met.
 
 \begin{table}[htbp]
   \centering
@@ -339,9 +346,8 @@ was well within the 0.5\,s gaze shift, so NFR2 was met.
 
 \Cref{tab:spelled-sentences} lists every sentence I spelled online, in the order I
 spelled them. The two phrases of 16 November come from the phrase set
-of~\citet{mackenzie2003phrase}. I chose the three phrases of 25 November myself. 
-After the first of these runs I also spelled a sentence of my
-own in free spelling. Free spelling has no ground truth, so it has no accuracy, and the
+of~\citet{mackenzie2003phrase}; I chose the three phrases of 25 November myself. After
+the first of these runs, I also spelled a sentence of my own in free spelling. Free spelling has no ground truth, so it has no accuracy, and the
 sentence is given as I left it, with one wrong letter.
 
 \begin{table}[htbp]
