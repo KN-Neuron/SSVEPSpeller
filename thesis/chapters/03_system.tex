@@ -167,7 +167,8 @@ everything that does not draw on the screen: the signal processing, the classifi
 stimulus sequences and layout, the speller state machine, the \ac{LM} and the message
 format. The scripts are the calibration program, the speller \ac{GUI}, the backend, the
 recorder, the simulated \ac{EEG} stream and the offline comparison of methods.
-\Cref{app:software} lists the modules.
+The README file of the source code attached to the thesis lists all modules and
+explains how to install and run the software.
 
 
 
@@ -574,7 +575,7 @@ new calibration. With the fusion option, it also fits the temperature of the fus
 cross-validated scores of the calibration (\cref{sec:fusion}).
 
 The speller has two modes. In copy-spelling, the backend is given a list of phrases 
-(\cref{app:phrases}), and the \ac{GUI} shows the current phrase above the typed text.
+(\cref{sec:spelled-sentences}), and the \ac{GUI} shows the current phrase above the typed text.
 For every trial, the speller computes the next target on the shortest correct way to
 the phrase. After a mistake, this way starts with the correction: backspace after a
 wrong character or word, back after a wrong group. A suggestion comes first whenever
