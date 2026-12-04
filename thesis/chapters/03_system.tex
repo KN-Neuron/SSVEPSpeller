@@ -145,10 +145,8 @@ All processes communicate through the \ac{LSL}~\citep{kothe2025lsl}, over three
 streams: the \ac{EEG} stream from the cap, the marker stream from the \ac{GUI}, and the
 state stream from the backend. Markers and states are \ac{JSON} strings, one object per
 message. The \ac{GUI} timestamps every marker with the time of the screen refresh that
-showed the event (\cref{sec:stimulus}), and \ac{LSL} maps the timestamps of all streams
-onto one clock, so the backend and the recorder can compare marker times with \ac{EEG}
-sample times directly.
-I chose \ac{LSL} because it provides this common clock, with clock-offset correction and
+showed the event (\cref{sec:stimulus}). 
+I chose \ac{LSL} because it provides clock-offset correction and
 dejittering, and because it is widely used in \ac{BCI} research, so many \ac{EEG}
 devices stream to it directly~\citep{kothe2025lsl}, including the cap used here.
 
@@ -246,7 +244,7 @@ frequency stays at $f_k$.
 The \ac{GUI} draws the stimulus with OpenGL in its own drawing loop, with vertical
 synchronisation, so that every buffer swap happens at a screen refresh. After each
 swap, the loop waits until the swap has completed and then reads the \ac{LSL} clock, so
-every flip has a timestamp on the same clock as the \ac{EEG} (FR2). Each marker carries
+every flip has a timestamp on the \ac{LSL} clock. Each marker carries
 the timestamp of the flip that showed its event: the onset marker, for example, carries
 the time of the first flicker flip. The marker is sent right after that flip, so the
 backend learns of the onset in real time. Durations are counted in refreshes, not
@@ -502,8 +500,7 @@ simulated stream (\cref{sec:testing}).
 
 A recording is one compressed NumPy~\citep{harris2020numpy} file
 (\cref{app:protocol}). It holds every column of the stream, so nothing the cap sends is
-lost, and the timestamps of the samples and of the markers are already on the same
-clock, so they can be compared without an alignment step.
+lost.
 
 Trials are cut from the continuous recording into epochs around their onset markers,
 with the layout described in \cref{sec:datasets}. Only the eight channels of
@@ -512,11 +509,8 @@ operator or not completely recorded are left out. The same function produces the
 for the offline analysis and for training the online classifier, so both see the same
 data (NFR3).
 
-The timestamps of the cap cannot be taken for granted. In my first session, the
-\ac{EEG} timestamps ran about 0.5\,s ahead of the markers, so a window that starts at
-the usual visual latency starts before the response does; \cref{sec:datasets} shows
-how the offline analysis accounts for this. Online, such a lead shows in the answer
-delay (\cref{sec:online}).
+The timestamps of the cap cannot be taken for granted. The cap's clock is not synchronised to the \ac{LSL} clock, 
+so the \ac{EEG} timestamps might be a little behind the markers.
 
 \section{Online speller}
 \label{sec:online}
@@ -561,7 +555,7 @@ the answer cannot come before the \ac{EEG} sample with that timestamp has arrive
 correct timestamps, the answer delay, the time from the end of the flicker to the
 answer, therefore cannot be shorter than $\tau + 0.5$\,s; a delay well below this bound
 shows that the \ac{EEG} timestamps lead the markers (\cref{sec:acquisition}), so the trial table of every
-online session records it. The classification and the word suggestions take only a
+online session records it. The answer-delay check detects only large leads, not a drift of milliseconds. The classification and the word suggestions take only a
 small part of the wait (\cref{sec:online-results}). Because of this wait, the time per
 selection I use for the online \ac{ITR} is measured from onset to onset: the gaze shift,
 the flicker, the wait and the feedback, not only the window length plus the gaze shift.
@@ -614,7 +608,7 @@ The second tool is the replay, which feeds a recording through the code of the b
 as if it arrived live: the \ac{EEG} in chunks of 20\,ms, and every marker once the
 \ac{EEG} has reached its timestamp. The decoder, the speller and the \ac{LM} are the
 same as online; only the \ac{LSL} inlets and the \ac{GUI} are left out. The replay
-served two checks. First, replaying my two calibration recordings with \ac{CCA} and
+served two checks. First, replaying my calibration recordings with \ac{CCA} and
 \ac{FBCCA} gave the decisions of the offline comparison of methods
 (\cref{sec:evaluation}) in 239 of 240 trials, so the online path processes a trial in
 the same way as the offline one (NFR3). The epochs of the two paths start at the same
@@ -663,7 +657,7 @@ a window, so the flicker test on the real screen runs before every session
 (\cref{sec:stimulus}), and the timing of every session is checked from its flip log
 (\cref{sec:timing-results}). The simulated stream is also kinder than the cap: its
 noise is white and stationary, it has no artifacts, and its timestamps agree with the
-markers, so a lead of the timestamps of the cap (\cref{sec:acquisition}) can only be
+markers, so an offset or drift of the cap (\cref{sec:acquisition}) can only be
 found with the cap.
 
 \Cref{tab:verification} closes the loop with \cref{sec:requirements}: for every
@@ -679,7 +673,7 @@ requirement, how it was verified and with what result.
     ID & Verified by & Result \\
     \midrule
     FR1  & unit tests of the luminance sequence; flicker test on the real screen & met: 8.0--15.0\,Hz, four of the six frequencies not divisors of 120\,Hz (\cref{tab:targets}) \\
-    FR2  & flip timestamps of the markers; cued targets recovered from a recording of the simulated stream & met for the markers; the \acs*{EEG} timestamps of the cap led by about 0.5\,s in my first session (\cref{sec:acquisition}) \\
+    FR2  & flip timestamps of the markers; cued targets recovered from a recording of the simulated stream & met for the markers; the \acs*{EEG} timestamps follow cap's clock \\
     FR3  & calibration with the cap & met: 180 trials, only 12 dropped frames \\
     FR4  & recordings read by the offline analysis & met (\cref{sec:own-recordings}) \\
     FR5  & online session with the cap & met: classification in a median of 11\,ms (\cref{sec:online-results}) \\

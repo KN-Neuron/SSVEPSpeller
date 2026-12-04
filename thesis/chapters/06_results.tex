@@ -49,7 +49,7 @@ and \citet{wang2017benchmark}, with \ac{eTRCA} performing better than \ac{TRCA} 
 \label{sec:timing-results}
 
 To check the timing requirement NFR1 (\cref{tab:requirements}), I saved the flip
-timestamps of every calibration and online run of my three sessions
+timestamps of every calibration and online run of my four sessions
 (\cref{sec:own-recordings,sec:online-experiment}), and ran a 30\,s flicker test before
 each session (\cref{sec:stimulus}). \Cref{fig:timing} shows the flip intervals in these
 sessions and the standard deviation of the flip intervals in every flicker test. All
@@ -85,7 +85,7 @@ shifting the phase of the rest of the trial (\cref{sec:stimulus}).
 \section{Own recordings}
 \label{sec:own-recordings}
 
-I recorded three calibration sessions on myself, on different days
+I recorded four calibration sessions on myself, on different days
 (\cref{sec:datasets,sec:calibration}). Below I present the accuracy and \ac{ITR} of the
 methods in each session and compare them with the Benchmark dataset.
 
@@ -162,7 +162,7 @@ lie where the savings are close to their maximum.
 The first online session was on 16 November 2026, with the suggestions of
 distilgpt2~\citep{distilgpt2card} (\cref{sec:reranking}). It served as a general test of
 the online system: I spelled only two phrases from the phrase set
-of~\citet{mackenzie2003phrase}, at a latency of 0.6\,s (\cref{sec:evaluation}).
+of~\citet{mackenzie2003phrase}, at a latency of 0.6\,s. Latency was chosen through a latency sweep (\cref{sec:evaluation}).
 
 The second session was on 25 November 2026. After the calibration, I ran a latency sweep
 on it to find the best latency for the online runs, and chose 0.14\,s. I then spelled
@@ -188,7 +188,7 @@ follow its own clock. I noticed that the longer the system runs, the less reliab
 \ac{TRCA}-based methods become, probably because the drift between the two clocks grows
 with every minute.
 
-I ran a fourth session on 1 December 2026 to test the system with a 1\,s window. I used
+I ran a fourth session on 1 December 2026 to test the system with a 1\,s window and 0.3\,s latency. I used
 the same protocol as in the previous sessions, but this time I first spelled the three
 phrases with the distilgpt2 suggestions and the fusion (\cref{sec:fusion}), and then again
 with the suggestions alone.
