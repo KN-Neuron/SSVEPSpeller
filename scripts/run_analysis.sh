@@ -11,11 +11,12 @@
 #                without artifact rejection; artifact ratios               (~25 min)
 #   benchmark40  35 subjects, all 40 targets, CCA/FBCCA/TRCA family: the check
 #                against Wang et al. 2017 and Nakanishi et al. 2018        (~90 min)
-#   own          both own calibrations: methods vs. window, latency sweep,
-#                cross-session transfer, artifact ratios                    (~5 min)
+#   own          the four own calibrations: methods vs. window, latency sweep,
+#                cross-session transfer, artifact ratios                   (~25 min)
 #   online       every online run (data/online_runs.csv), replayed at other
 #                latencies                                                  (~3 min)
-#   timing       flip logs of the own sessions and the flicker tests        (seconds)
+#   timing       flip logs of the own sessions (calibrations and the online runs of
+#                the thesis) and the flicker tests up to them              (seconds)
 #   keystroke    copying the 500 phrases with and without suggestions, then
 #                100 phrases with simulated classifier errors               (~40 min)
 #   figures      thesis/figures/make_results.py: every figure whose results exist
@@ -25,10 +26,12 @@ cd "$(dirname "$0")/.."
 
 PY=.venv/bin/python
 OUT=results
-# The own dataset (thesis Sec. 4.1): three 10-block calibrations, all of the author
+# The own dataset (thesis Sec. 4.1): four 10-block calibrations, all of the author
 SESSION1=data/recordings/S02_20261116_195733.npz    # Nov 16
 SESSION2=data/recordings/S01_20261125_184924.npz    # Nov 25
 SESSION3=data/recordings/S01_20261127_190432.npz    # Nov 27
+SESSION4=data/recordings/S01_20261201_192939.npz    # Dec 1 (the one that trained the online runs)
+SESSIONS="$SESSION1 $SESSION2 $SESSION3 $SESSION4"
 OWN_LATENCY=0.14         # s, Benchmark's value; no session has the Nov 10 timestamp lead
 SUBJECTS=$(seq -s ' ' 1 35)
 
@@ -66,25 +69,25 @@ step_benchmark40() {
 step_own() {
   local windows="0.5 1 1.5 2 2.5 3 4"
   if needed $OUT/own.csv; then
-    $PY scripts/compare_methods.py --data recording --recordings $SESSION1 $SESSION2 $SESSION3 \
+    $PY scripts/compare_methods.py --data recording --recordings $SESSIONS \
       --latency $OWN_LATENCY --windows $windows --name own
   fi
   if needed $OUT/own_raw.csv; then
-    $PY scripts/compare_methods.py --data recording --recordings $SESSION1 $SESSION2 $SESSION3 \
+    $PY scripts/compare_methods.py --data recording --recordings $SESSIONS \
       --latency $OWN_LATENCY --windows $windows --trial-ratio 0 --channel-ratio 0 \
       --name own_raw
   fi
   if needed $OUT/own_latency.csv; then
-    $PY scripts/latency_sweep.py --recordings $SESSION1 $SESSION2 $SESSION3 \
+    $PY scripts/latency_sweep.py --recordings $SESSIONS \
       --latencies 0.14 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0 --windows 1 2 \
       --methods CCA FBCCA CCA-norm FBCCA-norm eTRCA FB-eTRCA --name own_latency
   fi
   if needed $OUT/cross_session.csv; then
-    $PY scripts/cross_session.py --recordings $SESSION1 $SESSION2 $SESSION3 --windows 1 2 3 \
-      --latencies $OWN_LATENCY $OWN_LATENCY $OWN_LATENCY --name cross_session
+    $PY scripts/cross_session.py --recordings $SESSIONS --windows 1 2 3 \
+      --latencies $OWN_LATENCY $OWN_LATENCY $OWN_LATENCY $OWN_LATENCY --name cross_session
   fi
   if needed $OUT/ratios_own_trials.csv; then
-    $PY scripts/artifact_ratios.py --data recording --recordings $SESSION1 $SESSION2 $SESSION3 \
+    $PY scripts/artifact_ratios.py --data recording --recordings $SESSIONS \
       --latency $OWN_LATENCY --window 2 --name ratios_own
   fi
 }
@@ -92,17 +95,23 @@ step_own() {
 step_online() {
   if needed $OUT/online_runs.csv; then
     $PY scripts/analyse_online.py --runs data/online_runs.csv \
-      --replay-latencies 0.14 0.5 0.6 0.7 --name online
+      --replay-latencies 0.14 0.3 0.5 0.6 0.7 --name online
   fi
 }
 
 step_timing() {
-  # The own sessions' flip logs (calibration and online) and every flicker test up to
-  # them (the December sessions are not part of the thesis results)
+  # The flip logs of the four own sessions: the calibration and the online runs of the
+  # thesis (Table 6.1). On Dec 1 only the calibration that trained the online runs and
+  # the two FBCCA-norm runs (s5_run5, s5_run6); the FB-eTRCA attempts are left out.
+  # Then every flicker test up to Dec 1.
   $PY scripts/analyse_timing.py data/recordings/S02_20261116_*flips.npz \
     data/recordings/S01_20261125_*flips.npz \
     data/recordings/S01_20261127_*flips.npz \
-    results/timing/flicker_202610*.npz results/timing/flicker_202611*.npz --name timing
+    data/recordings/S01_20261201_193816_flips.npz \
+    data/recordings/S01_20261201_195911_online_flips.npz \
+    data/recordings/S01_20261201_200509_online_flips.npz \
+    results/timing/flicker_202610*.npz results/timing/flicker_202611*.npz \
+    results/timing/flicker_20261201_*.npz --name timing
 }
 
 step_keystroke() {

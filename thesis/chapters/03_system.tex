@@ -619,13 +619,15 @@ The second tool is the replay, which feeds a recording through the code of the b
 as if it arrived live: the \ac{EEG} in chunks of 20\,ms, and every marker once the
 \ac{EEG} has reached its timestamp. The decoder, the speller and the \ac{LM} are the
 same as online; only the \ac{LSL} inlets and the \ac{GUI} are left out. The replay
-served two checks. First, replaying my calibration recordings with \ac{CCA} and
-\ac{FBCCA} gave the decisions of the offline comparison of methods
-(\cref{sec:evaluation}) in 239 of 240 trials, so the online path processes a trial in
-the same way as the offline one (NFR3). The epochs of the two paths start at the same
-sample in every trial; the one different decision comes from the shorter epoch that the
-online path filters (\cref{eq:online-epoch}). Second, replaying my online session with
-the cap, at the latency used online, reproduced every logged decision (FR9), so other
+served two checks. First, replaying my four calibration recordings (240 trials) with
+\ac{CCA} and \ac{FBCCA}, with a 2\,s window, gave the decisions of the offline
+comparison of methods (\cref{sec:evaluation}) in all 480 cases, so the online path
+processes a trial in the same way as the offline one (NFR3), although it filters a
+shorter epoch (\cref{eq:online-epoch}). Second, replaying my online runs with the cap,
+at the latency used online, reproduced every logged decision of the classifier (FR9) in
+all six runs of \cref{tab:online-runs} that have an \ac{EEG} recording (the second and
+third runs of 27 November were not recorded) and in the four attempts with
+\ac{FBeTRCA} on 1 December, so other
 latencies and classifiers can be compared offline on the same trials
 (\cref{sec:online-results}).
 
@@ -685,17 +687,17 @@ requirement, how it was verified and with what result.
     \midrule
     FR1  & unit tests of the luminance sequence; flicker test on the real screen & met: 8.0--15.0\,Hz, four of the six frequencies not divisors of 120\,Hz (\cref{tab:targets}) \\
     FR2  & flip timestamps of the markers; cued targets recovered from a recording of the simulated stream & met; the \acs*{EEG} timestamps, however, follow the cap's own clock, which can drift against the markers (\cref{sec:online-experiment}) \\
-    FR3  & calibration with the cap & met: 180 trials, only 12 dropped frames \\
+    FR3  & calibration with the cap & met: four calibrations of 60 trials; 23 of the 240 trials with dropped frames (\cref{sec:timing-results}) \\
     FR4  & recordings read by the offline analysis & met (\cref{sec:own-recordings}) \\
     FR5  & online session with the cap & met: classification in a median of 11\,ms (\cref{sec:online-results}) \\
     FR6  & unit tests of the speller; simulated copying of 500 phrases & met: every phrase spelled \\
     FR7  & start-up option; test with the simulated stream; online session & met: 9 of 9 words accepted in the test, 108 words accepted online across 6 distilgpt2 runs \\
     FR8  & copy-spelling with the cap & met: accuracy from the logs (\cref{sec:online-results}) \\
-    FR9  & replay of the online session & met: logged decisions reproduced exactly \\
+    FR9  & replay of the online runs with an \acs*{EEG} recording & met: logged decisions reproduced exactly in all ten runs \\
     \midrule
-    NFR1 & flip logs of every session & partly met: 3 of 9 runs without dropped frames; 63 of 1064 trials (5.9\,\%) with dropped frames, without a loss of accuracy (\cref{sec:timing-results}) \\
+    NFR1 & flip logs of every session & partly met: 4 of 12 runs without dropped frames; 101 of 1324 trials (7.6\,\%) with dropped frames (\cref{sec:timing-results}) \\
     NFR2 & times in the decision logs; suggestions over the whole phrase set & met: online, classification at most 68\,ms and suggestions at most 197\,ms (\cref{sec:online-results}); over the phrase set\\
-    NFR3 & one package for both paths; replay against the offline comparison & met: 239 of 240 \acs*{CCA} and \acs*{FBCCA} decisions identical \\
+    NFR3 & one package for both paths; replay against the offline comparison & met: all 480 \acs*{CCA} and \acs*{FBCCA} decisions on the four calibrations identical \\
     NFR4 & simulated stream, replay, tests of the whole system & met \\
     NFR5 & all measurements on the laptop of \cref{sec:hardware} & met \\
     NFR6 & public repository; 624 tests in continuous integration & met \\

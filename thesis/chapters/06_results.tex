@@ -49,35 +49,41 @@ and \citet{wang2017benchmark}, with \ac{eTRCA} performing better than \ac{TRCA} 
 \label{sec:timing-results}
 
 To check the timing requirement NFR1 (\cref{tab:requirements}), I saved the flip
-timestamps of every calibration and online run of my four sessions
-(\cref{sec:own-recordings,sec:online-experiment}), and ran a 30\,s flicker test before
-each session (\cref{sec:stimulus}). \Cref{fig:timing} shows the flip intervals in these
+timestamps of the twelve runs of my four sessions: the four calibrations
+(\cref{sec:own-recordings}) and the eight online runs of \cref{tab:online-runs}
+(\cref{sec:online-experiment}). I also ran a 30\,s flicker test before each session
+(\cref{sec:stimulus}). \Cref{fig:timing} shows the flip intervals in these
 sessions and the standard deviation of the flip intervals in every flicker test. All
 flicker tests before the sessions passed; the failed tests in \cref{fig:timing}b are from
-October and early November, before these sessions. Only 63 of the 1064 trials in these
-sessions (5.9\,\%) had dropped frames: 12 of 180 in the calibrations and 51 of 884 online.
+October and early November, before these sessions. Only 101 of the 1324 trials in these
+sessions (7.6\,\%) had dropped frames: 23 of the 240 calibration trials and 78 of the 1084
+online trials, which are the selections of \cref{tab:spelled-sentences}.
 The dropped frames came in bursts: 114 of the 151 dropped frames in the run without
-suggestions on 25 November fell in a single trial. Online, the accuracy was 94\,\% on the
-50 cued trials with dropped frames and 93\,\% on the 712 cued trials without.
+suggestions on 25 November fell in a single trial, and the run with the fusion on
+1 December alone had 212 of the 499 dropped frames. Online, the accuracy was 89.6\,\% on
+the 77 cued trials with dropped frames and 93.0\,\% on the 883 cued trials without.
 
 In these sessions, the refresh rate was 119.7\,Hz, slightly below the nominal 120\,Hz.
-Dropped frames were about as frequent in the calibrations as online (6.7 and 5.8\,\% of
+Dropped frames were about as frequent in the calibrations as online (9.6 and 7.2\,\% of
 the trials), so the backend, which runs only online (\cref{sec:architecture}), is not
 their main cause. The standard deviation of the flip intervals stayed below the
-0.3\,ms criterion of \cref{sec:stimulus} in every run except the four with the most
-dropped frames, where it reached 0.30--0.49\,ms, because each dropped frame adds an
-interval of two refresh periods.
+0.3\,ms criterion of \cref{sec:stimulus} in every run except the six with the most
+dropped frames (18 or more), where it reached 0.30--0.89\,ms, because each dropped frame
+adds an interval of two refresh periods.
 
-In summary, NFR1 was only partly met: three of the nine runs had no dropped frames (the
-calibration of 16 November and two online runs). The dropped frames, however, did not
-lower the accuracy, because a dropped frame skips one sample of the stimulus without
-shifting the phase of the rest of the trial (\cref{sec:stimulus}).
+In summary, NFR1 was only partly met: four of the twelve runs had no dropped frames (the
+calibration of 16 November and three online runs). In November, the dropped frames did
+not lower the accuracy (94\,\% on the 50 cued trials with dropped frames against 93\,\% on
+the 712 without), as expected, because a dropped frame skips one sample of the stimulus
+without shifting the phase of the rest of the trial (\cref{sec:stimulus}). In the run
+with the fusion on 1 December, however, the accuracy was lower on the trials with
+dropped frames (22 of 27, against 69 of 74 without).
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{figures/timing.pdf}
   \caption{Display timing (\cref{sec:stimulus}): (a)~flip intervals during the flicker
-    in each of my three sessions, calibration and online runs together; (b)~standard
+    in each of my four sessions, calibration and online runs together; (b)~standard
     deviation of the flip intervals in each flicker test.}
   \label{fig:timing}
 \end{figure}
@@ -89,10 +95,14 @@ I recorded four calibration sessions on myself, on different days
 (\cref{sec:datasets,sec:calibration}). Below I present the accuracy and \ac{ITR} of the
 methods in each session and compare them with the Benchmark dataset.
 
-The accuracy of all classification methods is lower on my own recordings than on the
-Benchmark dataset (\cref{fig:own-vs-benchmark}). The gap is largest at short windows and
-shrinks as the window grows, so that at long windows the accuracy on my recordings
-approaches that on the Benchmark dataset. The most likely reason is that my cap has dry
+On average over my four sessions, every method in \cref{fig:own-vs-benchmark} is less
+accurate on my own recordings than on the Benchmark dataset, although single sessions
+reach or exceed the Benchmark mean in a few cases, such as \ac{FBeTRCA} with a 0.5\,s window on
+1 December. For \ac{CCA} and \ac{FBCCA}-norm, the gap is largest at short windows and
+shrinks as the window grows, so that at 2\,s the accuracy of \ac{FBCCA}-norm on my
+recordings approaches that on the Benchmark dataset. For \ac{eTRCA} and \ac{FBeTRCA}, the
+gap stays at 6--9 points between 1 and 2\,s, the longest window of the Benchmark
+comparison. The most likely reason is that my cap has dry
 electrodes and no parieto-occipital (PO) electrodes, which are important for recording
 the \ac{SSVEP}.
 
@@ -216,15 +226,19 @@ fastest run was the one without fusion on 1 December, with 92.8\,\% accuracy and
 correct characters per minute. The least accurate run was the one on 16 November, with
 88.2\,\%, which used a latency of 0.6\,s. The cause was this latency: replayed at
 0.14\,s, the same trials reach 96.8\,\% accuracy. The online accuracy was a few points
-below the calibration cross-validation of the same day (25 November: 98\,\% at 2\,s
-against 92--93\,\% online; 27 November: 97\,\% against 91--97\,\% online). The online
+below the calibration cross-validation of the same day, with the window and latency used
+online (16 November: 92\,\% against 88\,\% online; 25 November: 98\,\% against
+92--93\,\%; 27 November: 97\,\% against 91--97\,\%; 1 December, with the 1\,s window:
+97\,\% against 90--93\,\%). For 16 November and 1 December, whose online latency
+was not 0.14\,s, these values come from the latency sweep of the calibration. The online
 \ac{ITR} was about half the offline one (25 November: 31 against 58 bits/min), because
 $T_\mathrm{sel}$ is the measured 3.7--4.2\,s instead of $T + 0.5\,\mathrm{s} = 2.5$\,s:
 a selection takes a 0.5\,s gaze shift, 2\,s of flicker, 0.7--1.2\,s of waiting for the
 answer and 0.5\,s of feedback.
 
 On 1 December, I also tried \ac{FBeTRCA} online. Although it reached 97\,\% accuracy in
-the cross-validation of that day's calibration, it was unreliable online, for the reason
+the cross-validation of that day's calibration with both windows at the online latency of
+0.3\,s (95\,\% at 0.14\,s, \cref{fig:own-methods}), it was unreliable online, for the reason
 discussed in \cref{sec:online-experiment}. Its runs reached 57\,\% (4 of 7 cued
 selections) and 74\,\% (17 of 23) with a 2\,s window, 62.5\,\% (40 of 64) with a 1\,s
 window, and 14\,\% (1 of 7) with a 1\,s window and the fusion. I stopped each run before

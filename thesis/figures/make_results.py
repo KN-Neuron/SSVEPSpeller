@@ -79,6 +79,7 @@ SESSION_STYLES = [
     {"color": INK, "marker": "o", "linestyle": "-"},
     {"color": "#8f8d87", "marker": "s", "linestyle": "--"},
     {"color": INK_SECONDARY, "marker": "^", "linestyle": ":"},
+    {"color": "#a9a7a0", "marker": "v", "linestyle": "-."},
 ]
 BENCHMARK_STYLE = {"color": COLORS[0], "marker": "D", "linestyle": "-"}
 OWN_LATENCY = 0.14  # s, the latency of the own recordings in Ch. 4 and 6
@@ -209,7 +210,7 @@ def fig_own_methods(results: Path):
     fig, axes = plt.subplots(
         len(sessions),
         2,
-        figsize=(WIDTH, 2.3 * len(sessions) + 0.6),
+        figsize=(WIDTH, 2.05 * len(sessions) + 0.6),  # four sessions fit on a page
         sharex=True,
         layout="constrained",
         squeeze=False,
@@ -284,7 +285,7 @@ def fig_own_vs_benchmark(results: Path):
         ax.set_ylabel("Accuracy")
     for ax in axes[-1]:
         ax.set_xlabel("Window length (s)")
-    legend_below(fig, axes, ncol=2)
+    legend_below(fig, axes, ncol=3)
     fig.get_layout_engine().set(rect=(0, 0.07, 1, 0.93))
     return fig
 
