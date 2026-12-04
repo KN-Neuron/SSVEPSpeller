@@ -11,7 +11,6 @@ from ssvep.datasets import (
     benchmark_target_indices,
     load_benchmark,
     load_recording,
-    recording_times,
     make_synthetic,
     recording_freqs,
 )
@@ -169,64 +168,6 @@ def test_load_recording_finds_onsets_by_timestamp(tmp_path):
     X, _, _ = load_recording(tmp_path / "rec.npz")
     for k, onset in enumerate(ONSETS):
         np.testing.assert_array_equal(X[k, 0], expected_epoch(onset, 0))
-
-
-def add_pull_points(path, shift=0.3, chunk=10):
-    """Rewrite a recording as a Recorder after 2026-12-02 writes it: pull points that
-    tell the samples' true times (a pull every ``chunk`` samples, read the moment the
-    newest one arrived), while its eeg_times are ``shift`` s off. Returns the true
-    times."""
-    with np.load(path) as f:
-        data = {key: f[key] for key in f.files}
-    n = data["eeg"].shape[1]
-    true_times = data["eeg_times"].copy()
-    counts = np.append(np.arange(chunk, n, chunk), n)
-    data["pull_counts"] = counts.astype(np.int64)
-    data["pull_times"] = true_times[counts - 1]
-    data["eeg_times"] = true_times + shift
-    np.savez_compressed(path, **data)
-    return true_times
-
-
-@pytest.mark.usefixtures("all_channels")
-def test_load_recording_uses_the_pull_points_over_eeg_times(tmp_path):
-    """With pull points, the epochs are cut by the restamped times: the same epochs as
-    with true timestamps, although the file's eeg_times are 0.3 s off."""
-    write_recording(tmp_path / "rec.npz")
-    add_pull_points(tmp_path / "rec.npz", shift=0.3)
-    X, _, _ = load_recording(tmp_path / "rec.npz")
-    for k, onset in enumerate(ONSETS):
-        np.testing.assert_array_equal(X[k, 0], expected_epoch(onset, 0))
-
-
-def test_recording_times_restamps_when_there_are_pull_points(tmp_path):
-    write_recording(tmp_path / "rec.npz")
-    true_times = add_pull_points(tmp_path / "rec.npz", shift=0.3)
-    with np.load(tmp_path / "rec.npz") as f:
-        times = recording_times(f, f["eeg"].shape[1])
-    assert times.dtype == np.float64
-    assert np.allclose(times, true_times, rtol=0, atol=1e-6)
-
-
-def test_recording_times_without_pull_points_are_the_eeg_times(tmp_path):
-    """An old recording (no pull points), or one whose pull points are empty."""
-    eeg_times = write_recording(tmp_path / "rec.npz")
-    with np.load(tmp_path / "rec.npz") as f:
-        np.testing.assert_array_equal(recording_times(f, len(eeg_times)), eeg_times)
-        data = {key: f[key] for key in f.files}
-    data["pull_counts"] = np.zeros(0, dtype=np.int64)
-    data["pull_times"] = np.zeros(0)
-    np.savez_compressed(tmp_path / "empty.npz", **data)
-    with np.load(tmp_path / "empty.npz") as f:
-        np.testing.assert_array_equal(recording_times(f, len(eeg_times)), eeg_times)
-
-
-def test_recording_times_rejects_pull_points_that_miss_samples(tmp_path):
-    write_recording(tmp_path / "rec.npz")
-    add_pull_points(tmp_path / "rec.npz")
-    with np.load(tmp_path / "rec.npz") as f:
-        with pytest.raises(ValueError):
-            recording_times(f, f["eeg"].shape[1] + 5)
 
 
 @pytest.mark.usefixtures("all_channels")

@@ -18,7 +18,6 @@ from scipy.io import loadmat
 import numpy as np
 
 from ssvep import config
-from ssvep.acquisition import restamp
 
 
 def benchmark_target_indices(freqs: list[float]) -> np.ndarray:
@@ -92,25 +91,6 @@ def load_benchmark(
     return X, y, blocks
 
 
-def recording_times(npz, n_samples: int) -> np.ndarray:
-    """The LSL time of every EEG sample of an opened recording (np.load of a Recorder
-    .npz with ``n_samples`` samples) -> (n_samples,) float64.
-
-    With pull points (pull_counts, pull_times), acquisition.restamp of them, which
-    follows the cap's real sampling rate. Without them (recordings made before
-    2026-12-02, or no pull at all) the stream's own eeg_times. Raises ValueError if the
-    pull points don't cover exactly ``n_samples`` samples.
-    """
-    if "pull_counts" in npz.files and len(npz["pull_counts"]) > 0:
-        times = restamp(npz["pull_counts"], npz["pull_times"], float(npz["fs"]))
-        if len(times) != n_samples:
-            raise ValueError(
-                f"The pull points cover {len(times)} samples, the EEG has {n_samples}"
-            )
-        return times
-    return np.asarray(npz["eeg_times"], dtype=np.float64)
-
-
 def load_recording(path: Path) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Load an own calibration recording as (X, y, blocks).
 
@@ -122,12 +102,11 @@ def load_recording(path: Path) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
 
     Only the ``config.CAP_CHANNELS`` channels are kept, in that order (all channels
     while it is empty). Trials cut short by ESC (``stim_off`` with ``complete`` false)
-    and trials that are not fully in the recording are dropped. The samples' LSL times
-    come from recording_times.
+    and trials that are not fully in the recording are dropped.
     """
     with np.load(path) as npz:
         eeg = np.asarray(npz["eeg"])  # (channels, samples)
-        eeg_times = recording_times(npz, eeg.shape[1])
+        eeg_times = np.asarray(npz["eeg_times"])
         markers = np.asarray(npz["markers"])
         marker_times = np.asarray(npz["marker_times"])
         channels = [str(c) for c in np.asarray(npz["channels"])]

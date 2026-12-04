@@ -488,34 +488,6 @@ def test_replay_answers_every_complete_trial_from_the_eeg(tmp_path):
     assert [row["selected"] for row in backend.rows] == [targets[t] for t in complete]
 
 
-def test_replay_uses_the_pull_points_over_eeg_times(tmp_path):
-    """A recording whose eeg_times are 5 s off but whose pull points tell the true
-    times (as Recorder saves them since 2026-12-02) replays correctly; without the pull
-    points, the same wrong eeg_times spoil the decisions."""
-    session = Session(seed=6)
-    targets = [0, 1, 2, 3, 4, 5]
-    for target in targets:
-        session.trial(target)
-    session.save(tmp_path / "rec.npz")
-    with np.load(tmp_path / "rec.npz") as f:
-        data = {key: f[key] for key in f.files}
-    n = data["eeg"].shape[1]
-    counts = np.append(np.arange(5, n, 5), n)
-    data["eeg_times"] = data["eeg_times"] + 5.0
-    np.savez_compressed(tmp_path / "shifted.npz", **data)
-    data["pull_counts"] = counts.astype(np.int64)
-    data["pull_times"] = session.times[counts - 1]
-    np.savez_compressed(tmp_path / "pulls.npz", **data)
-
-    backend = make_backend()
-    got = answers(online.replay(tmp_path / "pulls.npz", backend))
-    assert [s["selected"] for s in got] == targets
-
-    backend = make_backend()
-    got = answers(online.replay(tmp_path / "shifted.npz", backend))
-    assert [s["selected"] for s in got] != targets
-
-
 # --- the online loop and main ------------------------------------------------------
 
 
@@ -539,13 +511,6 @@ class FakeOutlet:
         self.pushed.append(sample)
 
 
-def marker_inlet(session):
-    """A FakeInlet that hands out all of ``session``'s markers in its first pull."""
-    return FakeInlet(
-        ([[m] for _, m in session.markers], [t for t, _ in session.markers])
-    )
-
-
 def test_pump_feeds_the_cap_columns_and_markers_in_and_pushes_the_answers():
     """The columns that aren't CAP channels carry a strong sine at another target, so
     reading them would give the wrong decision."""
@@ -554,85 +519,19 @@ def test_pump_feeds_the_cap_columns_and_markers_in_and_pushes_the_answers():
     session = Session(channels=channels, seed=5)
     session.trial(3)
     eeg = FakeInlet((session.eeg.tolist(), session.times.tolist()))
-    markers = marker_inlet(session)
+    markers = FakeInlet(
+        ([[m] for _, m in session.markers], [t for t, _ in session.markers])
+    )
     outlet = FakeOutlet()
     backend = make_backend()
-    # The one chunk arrives as its last sample is taken
-    clock = online.LiveClock(FS, now=lambda: session.times[-1])
 
-    online.pump(backend, eeg, markers, outlet, cap, clock)
+    online.pump(backend, eeg, markers, outlet, cap)
     got = answers([sample[0] for sample in outlet.pushed])
     assert [(s["trial"], s["selected"]) for s in got] == [(0, 3)]
 
     n_pushed = len(outlet.pushed)
-    online.pump(backend, eeg, markers, outlet, cap, clock)  # nothing new has arrived
+    online.pump(backend, eeg, markers, outlet, cap)  # nothing new has arrived
     assert len(outlet.pushed) == n_pushed
-    assert clock.received == len(session.eeg)
-
-
-def test_pump_stamps_the_eeg_by_its_arrival_not_by_the_streams_timestamps():
-    """The stream's own timestamps are 5 s off, as a cap's can be; the chunks arrive
-    when their last sample is taken. The buffer gets the arrival-based times, so the
-    trials are cut where their SSVEP is and every decision is right."""
-    session = Session(seed=7)
-    targets = [0, 1, 2, 3, 4, 5]
-    for target in targets:
-        session.trial(target)
-    stops = np.append(np.arange(25, len(session.eeg), 25), len(session.eeg))
-    starts = np.append(0, stops[:-1])
-    eeg = FakeInlet(
-        *[
-            (session.eeg[a:b].tolist(), (session.times[a:b] + 5.0).tolist())
-            for a, b in zip(starts, stops)
-        ]
-    )
-    markers = marker_inlet(session)
-    outlet = FakeOutlet()
-    backend = make_backend()
-    clock = online.LiveClock(FS, now=iter(session.times[stops - 1]).__next__)
-
-    for _ in stops:
-        online.pump(backend, eeg, markers, outlet, list(range(len(CAP))), clock)
-    got = answers([sample[0] for sample in outlet.pushed])
-    assert [s["selected"] for s in got] == targets
-    _, times = backend.buffer.get()
-    np.testing.assert_allclose(times, session.times[-len(times) :], rtol=0, atol=1e-6)
-
-
-def test_live_clock_gives_the_stamps_restamp_gives_the_recording():
-    """Online and in a replay, the same pulls must give the same times: 10 minutes of
-    uneven chunks from a cap 10 ppm slow, arriving with a delay that jitters."""
-    rng = np.random.default_rng(3)
-    sizes = rng.integers(1, 20, 40000)
-    counts = np.cumsum(sizes)
-    counts = counts[counts <= 600 * FS]
-    sizes = np.diff(counts, prepend=0)
-    delay = 0.03 + rng.exponential(0.004, len(counts))
-    arrivals = T0 + (counts - 1) / (FS * (1 - 10e-6)) + delay
-
-    clock = online.LiveClock(FS, now=iter(arrivals).__next__)
-    live = np.concatenate([clock.stamps(int(n)) for n in sizes])
-
-    expected = acquisition.restamp(counts, arrivals, FS)
-    np.testing.assert_array_equal(live, expected)
-    assert clock.received == counts[-1]
-
-
-def test_live_clock_reads_the_clock_once_per_pull_before_stamping():
-    calls = []
-
-    def now():
-        calls.append(len(calls))
-        return T0 + len(calls)
-
-    clock = online.LiveClock(FS, now=now)
-    first = clock.stamps(250)
-    second = clock.stamps(250)
-    assert len(calls) == 2
-    # Under min_span the rate is nominal and the newest sample gets its arrival
-    assert first[-1] == pytest.approx(T0 + 1)
-    np.testing.assert_allclose(np.diff(first), 1 / FS)
-    assert len(second) == 250
 
 
 def write_calibration(path, n_blocks=2):
