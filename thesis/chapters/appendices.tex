@@ -25,8 +25,8 @@ the table.
 \begin{table}[tb]
   \centering
   \caption{Markers of the calibration program and the speller \acs*{GUI}. Each is
-    time-stamped with the flip that showed its event, or with the time it was sent if
-    no flip shows it.}
+    time-stamped on the \acs*{LSL} clock with the flip that showed its event, or with
+    the time it was sent if no flip shows it.}
   \label{tab:markers}
   \begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{3.6cm}X@{}}
     \toprule
@@ -62,9 +62,9 @@ A recording is one compressed NumPy~\citep{harris2020numpy} file with the fields
     Field & Contents \\
     \midrule
     \ac{EEG}           & continuous signal of all columns of the stream, channels $\times$ samples, in \textmu V \\
-    sample times       & \acs*{LSL} timestamp of every sample, in seconds \\
+    sample times       & timestamp of every sample as received over \acs*{LSL}, dejittered; for the cap on its own clock (\cref{sec:acquisition}), in seconds \\
     markers            & the \acs*{JSON} marker strings as received \\
-    marker times       & \acs*{LSL} timestamp of every marker, in seconds \\
+    marker times       & timestamp of every marker on the \acs*{LSL} clock of the laptop, in seconds \\
     channels           & label of every column \\
     sampling rate      & nominal sampling rate of the stream, in Hz \\
     \bottomrule

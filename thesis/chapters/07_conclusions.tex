@@ -25,18 +25,20 @@ Adding the missing electrodes would presumably improve the accuracy of the syste
 Third, the suggestions are only available in English, because the language model used in this work is trained on English text. 
 Expanding the system to other languages would require using a different language model, which is a non-trivial task.
 
-Finally, the methods based on \ac{TRCA} are unreliable in online runs due to the clock drift of the BrainAccess cap, which is a problem for 
-methods that depend on the phase of the response and therefore on precise onset markers, such as the \ac{TRCA} 
-family of methods. One possible solution to this problem would be to synchronise the clocks 
-by restamping the \ac{EEG} data with the \ac{LSL} local clock. However, this would require a significant change in 
-the architecture of the system and is beyond the scope of this work.
+Finally, the methods based on \ac{TRCA} were unreliable in my online runs, probably because of the drift between the clock
+of the BrainAccess cap and the \ac{LSL} clock of the markers (\cref{sec:online-experiment}), which is a problem for
+methods that depend on the phase of the response and therefore on precise onset markers.
+One possible solution to this problem would be to re-stamp the \ac{EEG} samples on the \ac{LSL} clock of the laptop,
+from the times at which they arrive, instead of using the timestamps of the cap (\cref{sec:acquisition}). However,
+this is beyond the scope of this work.
 
 \section{Conclusions}
 \label{sec:conclusions}
 
 The result of this study is a functional real-time \ac{BCI} speller that uses \ac{SSVEP} 
 to decode the user's intent. The speller presents a two-level menu with six targets at frequencies from 8 to 15\,Hz.
-Every stimulus event is timestamped on the \ac{LSL} clock. The system can run on a consumer-grade laptop with a low-cost 
+Every stimulus event is timestamped on the \ac{LSL} clock with the time of the screen refresh that showed it, although the \ac{EEG}
+timestamps of the cap follow its own clock (\cref{sec:online-experiment}). The system can run on a consumer-grade laptop with a low-cost 
 \ac{EEG} amplifier and dry electrodes. The speller was tested online on myself, and the results show that it is possible to spell with high accuracy and speed.
 
 The speller takes advantage of a language model to halve the number of selections 

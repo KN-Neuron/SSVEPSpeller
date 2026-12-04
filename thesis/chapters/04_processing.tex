@@ -43,8 +43,10 @@ of \cref{sec:calibration}: ten blocks of six trials, one trial per target in ran
 Each trial consists of a 2\,s cue and 5\,s of flicker. It is cut into a 6\,s epoch with the
 same layout as a Benchmark epoch: 0.5\,s before the flicker onset, the 5\,s of flicker and
 0.5\,s after it, so the same processing runs on both datasets. The analysis window starts
-0.14\,s after the flicker onset. In my online sessions I found that the best latency was in fact 0.14\,s using 
-a latency sweep on calibration data.
+0.14\,s after the flicker onset. Because the \ac{EEG} timestamps follow the cap's own
+clock, not the clock of the markers (\cref{sec:acquisition}), any offset between the two
+adds to this latency, so I chose the latency of each online session separately
+(\cref{sec:online-experiment}).
 
 \section{Preprocessing}
 \label{sec:preprocessing}
@@ -269,6 +271,8 @@ score is selected.
 trials per target, because \ac{TRCA} cannot compute a filter with only one trial. Finally, 
 they require test windows of the same length and start as the training windows, and precise onset 
 markers: trials that are not aligned in time blur the template and reduce the correlation with the test window.
+In my online sessions this made them unreliable, probably because the timestamps of the
+cap drift against the markers (\cref{sec:acquisition,sec:online-experiment}).
 
 \section{Baseline}
 \label{sec:baseline}

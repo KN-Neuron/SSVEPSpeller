@@ -35,7 +35,7 @@ system does, and the non-functional requirements, which constrain how it does it
     \midrule
     \multicolumn{2}{@{}l}{\textit{Functional requirements}} \\
     FR1 & present six targets flickering at chosen frequencies between 8 and 15\,Hz, not limited to divisors of the refresh rate \\
-    FR2 & timestamp every stimulus event on the same clock as the \acs*{EEG} \\
+    FR2 & timestamp every stimulus event on the \acs*{LSL} clock of the laptop, with the time of the screen refresh that showed it \\
     FR3 & run a calibration session that records labelled \acs*{EEG} trials for training the classifier \\
     FR4 & record the \acs*{EEG} and the stimulus events to a file for offline analysis \\
     FR5 & classify each selection in real time and show the selected target to the user \\
@@ -144,11 +144,17 @@ state it receives and reports every stimulus event back to the backend as a mark
 All processes communicate through the \ac{LSL}~\citep{kothe2025lsl}, over three
 streams: the \ac{EEG} stream from the cap, the marker stream from the \ac{GUI}, and the
 state stream from the backend. Markers and states are \ac{JSON} strings, one object per
-message. The \ac{GUI} timestamps every marker with the time of the screen refresh that
-showed the event (\cref{sec:stimulus}). 
-I chose \ac{LSL} because it provides clock-offset correction and
-dejittering, and because it is widely used in \ac{BCI} research, so many \ac{EEG}
-devices stream to it directly~\citep{kothe2025lsl}, including the cap used here.
+message. The \ac{GUI} timestamps every marker on the \ac{LSL} clock of the laptop, with
+the time of the screen refresh that showed the event (\cref{sec:stimulus}). The
+\ac{EEG} samples, in contrast, carry the timestamps that the cap's software gives them,
+which follow the cap's own clock (\cref{sec:acquisition}).
+I chose \ac{LSL} because it is widely used in \ac{BCI} research, so many \ac{EEG}
+devices stream to it directly~\citep{kothe2025lsl}, including the cap used here, and
+because it dejitters the timestamps of regular streams. Its clock synchronisation,
+however, corrects only the offsets between the clocks of different computers, not
+those of a device that stamps its samples with its own clock~\citep{kothe2025lsl}, so
+the timestamps of the cap can drift against the markers
+(\cref{sec:online-experiment}).
 
 The calibration program and the speller \ac{GUI} share the stimulus code and send the
 same marker stream, so the recorder, the code that loads recordings and the simulated
@@ -509,8 +515,12 @@ operator or not completely recorded are left out. The same function produces the
 for the offline analysis and for training the online classifier, so both see the same
 data (NFR3).
 
-The timestamps of the cap cannot be taken for granted. The cap's clock is not synchronised to the \ac{LSL} clock, 
-so the \ac{EEG} timestamps might be a little behind the markers.
+The timestamps of the cap cannot be taken for granted. They follow the cap's own clock,
+which is not synchronised with the \ac{LSL} clock of the markers
+(\cref{sec:architecture}), and dejittering only smooths them, without correcting them.
+The offset between the \ac{EEG} and the markers is therefore unknown and can drift
+during a session, which matters for the \ac{TRCA}-based methods
+(\cref{sec:trca,sec:online-experiment}).
 
 \section{Online speller}
 \label{sec:online}
@@ -555,7 +565,8 @@ the answer cannot come before the \ac{EEG} sample with that timestamp has arrive
 correct timestamps, the answer delay, the time from the end of the flicker to the
 answer, therefore cannot be shorter than $\tau + 0.5$\,s; a delay well below this bound
 shows that the \ac{EEG} timestamps lead the markers (\cref{sec:acquisition}), so the trial table of every
-online session records it. The answer-delay check detects only large leads, not a drift of milliseconds. The classification and the word suggestions take only a
+online session records it. The answer-delay check detects only large leads, not a drift of
+a few milliseconds (\cref{sec:online-experiment,sec:online-timing}). The classification and the word suggestions take only a
 small part of the wait (\cref{sec:online-results}). Because of this wait, the time per
 selection I use for the online \ac{ITR} is measured from onset to onset: the gaze shift,
 the flicker, the wait and the feedback, not only the window length plus the gaze shift.
@@ -657,7 +668,7 @@ a window, so the flicker test on the real screen runs before every session
 (\cref{sec:stimulus}), and the timing of every session is checked from its flip log
 (\cref{sec:timing-results}). The simulated stream is also kinder than the cap: its
 noise is white and stationary, it has no artifacts, and its timestamps agree with the
-markers, so an offset or drift of the cap (\cref{sec:acquisition}) can only be
+markers, so an offset or drift of the cap (\cref{sec:acquisition,sec:online-experiment}) can only be
 found with the cap.
 
 \Cref{tab:verification} closes the loop with \cref{sec:requirements}: for every
@@ -673,7 +684,7 @@ requirement, how it was verified and with what result.
     ID & Verified by & Result \\
     \midrule
     FR1  & unit tests of the luminance sequence; flicker test on the real screen & met: 8.0--15.0\,Hz, four of the six frequencies not divisors of 120\,Hz (\cref{tab:targets}) \\
-    FR2  & flip timestamps of the markers; cued targets recovered from a recording of the simulated stream & met for the markers; the \acs*{EEG} timestamps follow cap's clock \\
+    FR2  & flip timestamps of the markers; cued targets recovered from a recording of the simulated stream & met; the \acs*{EEG} timestamps, however, follow the cap's own clock, which can drift against the markers (\cref{sec:online-experiment}) \\
     FR3  & calibration with the cap & met: 180 trials, only 12 dropped frames \\
     FR4  & recordings read by the offline analysis & met (\cref{sec:own-recordings}) \\
     FR5  & online session with the cap & met: classification in a median of 11\,ms (\cref{sec:online-results}) \\

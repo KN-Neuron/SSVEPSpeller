@@ -184,9 +184,12 @@ therefore on precise onset markers (\cref{sec:trca}). This is a problem because 
 sources of timestamps: the event markers, such as \texttt{stim\_on} and
 \texttt{stim\_off} (\cref{tab:markers}), come from the \ac{GUI} and use the local clock of
 \ac{LSL}~\citep{kothe2025lsl}, while the \ac{EEG} timestamps come from the amplifier and
-follow its own clock. I noticed that the longer the system runs, the less reliable the
+follow its own clock, which \ac{LSL} does not synchronise with the clock of the laptop
+(\cref{sec:architecture,sec:acquisition}). I noticed that the longer the system runs, the less reliable the
 \ac{TRCA}-based methods become, probably because the drift between the two clocks grows
-with every minute.
+with every minute. \ac{FBCCA}-norm does not depend on the phase, because its sine and
+cosine references fit a response of any phase (\cref{eq:cca-references}), so such a
+drift hardly affects it.
 
 I ran a fourth session on 1 December 2026 to test the system with a 1\,s window and 0.3\,s latency. I used
 the same protocol as in the previous sessions, but this time I first spelled the three
@@ -304,8 +307,10 @@ for the fusion to correct.
 \subsection{Timing of the online system}
 \label{sec:online-timing}
 
-In every run, the answer of the backend came after the earliest possible time
-$\tau + 0.5$\,s, where $\tau$ is the visual latency (\cref{tab:online-timing}). On 1 December, however, the answer came slightly after the 
+In every run with a 2\,s window, the answer of the backend came after the earliest
+possible time $\tau + 0.5$\,s, where $\tau$ is the visual latency
+(\cref{tab:online-timing}), so in none of these runs did the \ac{EEG} timestamps lead the
+markers by much (\cref{sec:online}). On 1 December, however, the answer came slightly after the 
 end of the flicker, because the 1\,s window ended before the 2\,s flicker did. The median
 classification time was 11\,ms in seven of the eight runs and 17\,ms in one run on
 27 November. The longest classification took 68\,ms and the longest suggestion update
