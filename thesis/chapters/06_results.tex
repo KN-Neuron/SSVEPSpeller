@@ -57,7 +57,8 @@ sessions and the standard deviation of the flip intervals in every flicker test.
 flicker tests before the sessions passed; the failed tests in \cref{fig:timing}b are from
 October and early November, before these sessions. Only 101 of the 1324 trials in these
 sessions (7.6\,\%) had dropped frames: 23 of the 240 calibration trials and 78 of the 1084
-online trials, which are the selections of \cref{tab:spelled-sentences}.
+online trials: the 978 selections of \cref{tab:spelled-sentences} and the 106 of the
+free spelling on 25 November (\cref{sec:online-experiment}).
 The dropped frames came in bursts: 114 of the 151 dropped frames in the run without
 suggestions on 25 November fell in a single trial, and the run with the fusion on
 1 December alone had 212 of the 499 dropped frames. Online, the accuracy was 89.6\,\% on
@@ -362,11 +363,9 @@ classification time was 11\,ms in seven of the eight runs and 17\,ms in one run 
 \subsection{Spelled sentences}
 \label{sec:spelled-sentences}
 
-\Cref{tab:spelled-sentences} lists every sentence I spelled online, in the order I
+\Cref{tab:spelled-sentences} lists every phrase I copied online, in the order I
 spelled them. The two phrases of 16 November come from the phrase set
-of~\citet{mackenzie2003phrase}; I chose the three phrases of 25 November myself. After
-the first of these runs, I also spelled a sentence of my own in free spelling. Free spelling has no ground truth, so it has no accuracy, and the
-sentence is given as I left it, with one extra letter.
+of~\citet{mackenzie2003phrase}; I chose the three phrases of 25 November myself.
 
 \begin{table}[htbp]
   \centering
@@ -388,8 +387,6 @@ sentence is given as I left it, with one extra letter.
     25 Nov & distilgpt2 & WISH YOU WERE HERE                       & 26  & 88\,\% & 104 \\
            & distilgpt2 & THERE IS NO DARK SIDE OF THE MOON REALLY & 38  & 97\,\% & 152 \\
            & distilgpt2 & IN FACT IT IS ALL BLACK                  & 34  & 91\,\% & 136 \\
-           & distilgpt2 & \textit{Free spelling:} JULITA IS THE PRIETTIEST GIRL IN THE WORLD
-                                                                 & 106 & --     & 424 \\
     \addlinespace
            & none       & WISH YOU WERE HERE                       & 42  & 95\,\% & 168 \\
            & none       & THERE IS NO DARK SIDE OF THE MOON REALLY & 108 & 90\,\% & 432 \\
