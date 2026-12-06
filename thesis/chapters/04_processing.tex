@@ -32,10 +32,13 @@ at the speller frequencies (\cref{tab:targets}), which lie on the Benchmark grid
 per subject, six per target. The analysis window starts 0.14\,s after the flicker onset, the
 visual latency used by \citet{wang2017benchmark} and \citet{nakanishi2018trca}.
 
-To check my implementations of \ac{CCA}, \ac{FBCCA} and the \ac{TRCA} family against the
-literature, I also ran them on all 40 targets of the Benchmark dataset, with windows from
-0.25 to 2\,s. The ranking of the methods and the best window lengths agreed with the results 
-of \citet{nakanishi2018trca}, with the \ac{TRCA} methods performing best (\cref{sec:benchmark}).
+To validate my implementations of \ac{CCA}, \ac{FBCCA}, and the \ac{TRCA} family against the 
+literature, I evaluated them on all 40 targets of the Benchmark dataset using window lengths 
+ranging from 0.25\,s to 2\,s. On this dataset, \ac{eTRCA} outperformed standard \ac{TRCA}, and 
+the \ac{TRCA}-based methods achieved higher accuracy than the \ac{CCA}-based methods, which is 
+consistent with the findings of \citet{nakanishi2018trca}. Furthermore, the performance of \ac{CCA} 
+and \ac{FBCCA} across the tested window lengths aligned with the results reported by 
+\citet{wang2017benchmark} (\cref{sec:benchmark}).
 
 I also recorded my own data with the cap described in \cref{sec:hardware}, in four sessions
 on 16, 25 and 27 November and 1 December 2026, with myself as the subject. Each session followed the calibration protocol
@@ -81,8 +84,7 @@ Each epoch passes through three steps:
           where sub-band~$m$ passes from $(8m - 2)$\,Hz to 90\,Hz, that is from 6, 14, 22, 30
           and 38\,Hz. The lower edges rise in steps of 8\,Hz, the lowest target frequency, so
           each higher sub-band leaves out more of the low-frequency content and relies more on
-          the harmonics. The filter design follows the public code of
-          \citet{nakanishi2018trca}.
+          the harmonics.
     \item The analysis window of length~$T$ is cut out of the filtered epoch, starting at the
           stimulus onset plus the visual latency. Filtering the longer epoch before cutting
           keeps the edge effects of the filters outside the window.
