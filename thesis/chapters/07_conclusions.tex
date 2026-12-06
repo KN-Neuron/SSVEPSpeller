@@ -39,7 +39,8 @@ The result of this study is a functional real-time \ac{BCI} speller that uses \a
 to decode the user's intent. The speller presents a two-level menu with six targets at frequencies from 8 to 15\,Hz.
 Every stimulus event is timestamped on the \ac{LSL} clock with the time of the screen refresh that showed it, although the \ac{EEG}
 timestamps of the cap follow its own clock (\cref{sec:online-experiment}). The system can run on a consumer-grade laptop with a low-cost 
-\ac{EEG} amplifier and dry electrodes. The speller was tested online on myself, and the results show that it is possible to spell with high accuracy and speed.
+\ac{EEG} amplifier and dry electrodes. The speller was tested online on myself, and the results show that it is possible to spell with high accuracy and modest speed 
+on low-cost hardware.
 
 The speller takes advantage of a language model to halve the number of selections 
 per character by providing the user with three suggestions, which improves the spelling experience without decreasing the accuracy of the system. 

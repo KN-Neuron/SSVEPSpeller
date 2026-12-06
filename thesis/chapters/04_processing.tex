@@ -352,6 +352,11 @@ evaluation, $T_\mathrm{sel} = T + 0.5$\,s: the window length plus the 0.5\,s gaz
 speller (\cref{sec:online}). In the online experiment, $T_\mathrm{sel}$ is the measured time
 from one selection to the next (\cref{sec:online-results}).
 
+Another important measure is selections per character. This is the average amount of selections 
+the user needs to make in order to write one character. This measure is important, because 
+while \ac{ITR} counts selections it does not take into account effect of word suggestions, 
+where one selection can write more than one character, therefore significantly increasing the writing speed.
+
 To make sure that the classifiers are not tested on the same trials they were trained on, I
 used leave-one-block-out cross-validation: one block of trials is left out for testing,
 and the classifier is trained on the remaining blocks. This is repeated for every block,
