@@ -6,7 +6,7 @@
 #   scripts/run_analysis.sh benchmark own   only these steps
 #   FORCE=1 scripts/run_analysis.sh own     redo a step even if its results exist
 #
-# Steps (results go to results/, figures to thesis/figures/):
+# Steps (results go to results/, figures to thesis/images/):
 #   benchmark    35 Benchmark subjects, the 6 speller targets, all methods, with and
 #                without artifact rejection; artifact ratios               (~25 min)
 #   benchmark40  35 subjects, all 40 targets, CCA/FBCCA/TRCA family: the check
@@ -19,7 +19,7 @@
 #                the thesis) and the flicker tests up to them              (seconds)
 #   keystroke    copying the 500 phrases with and without suggestions, then
 #                100 phrases with simulated classifier errors               (~40 min)
-#   figures      thesis/figures/make_results.py: every figure whose results exist
+#   figures      thesis/images/make_results.py: every figure whose results exist
 # A step is skipped if its main result file exists, unless FORCE=1.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -122,7 +122,7 @@ step_keystroke() {
 }
 
 step_figures() {
-  $PY thesis/figures/make_results.py
+  $PY thesis/images/make_results.py
 }
 
 steps=("$@")

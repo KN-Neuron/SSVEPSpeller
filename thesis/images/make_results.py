@@ -1,10 +1,10 @@
 """Every result figure of the thesis, from the tables in results/.
 
 Run from the repository root, after scripts/run_analysis.sh:
-    .venv/bin/python thesis/figures/make_results.py
-    .venv/bin/python thesis/figures/make_results.py --only benchmark_methods timing
+    .venv/bin/python thesis/images/make_results.py
+    .venv/bin/python thesis/images/make_results.py --only benchmark_methods timing
 
-Writes thesis/figures/<name>.pdf for every figure whose input tables exist, and says
+Writes thesis/images/<name>.pdf for every figure whose input tables exist, and says
 which ones it skipped. The figures, with the result tables they read:
     benchmark_methods  accuracy and ITR vs. window, 35 Benchmark subjects, the six
                        speller targets, mean ± SEM (benchmark_6.csv)

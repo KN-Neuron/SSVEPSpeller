@@ -1,0 +1,102 @@
+ % !TEX encoding = UTF-8 Unicode
+% !TeX TXS-program:compile = txs:///pdflatex/[--shell-escape]
+
+\documentclass[12pt, twoside, a4paper]{book}
+\input{latex-settings.tex}
+
+\newcommand{\stKierunekPL}{Informatyka Algorytmiczna}
+\newcommand{\stKierunekEN}{Algorithmic Computer Science}
+\newcommand{\stKodKierunku}{INA}
+\newcommand{\stTytulAng}{Design and Implementation of a Real-Time Brain–Computer Interface for
+  Predictive EEG-Based Communication Using Machine Learning and Natural Language Processing}
+\newcommand{\stTytulPL}{Projekt i implementacja interfejsu mózg–komputer działającego w czasie
+  rzeczywistym do predykcyjnej komunikacji opartej na EEG z wykorzystaniem uczenia maszynowego
+  i przetwarzania języka naturalnego}
+\newcommand{\stAutor}{Michał Szandarowski}
+\newcommand{\stOpiekun}{dr inż. Michał Kędziora}
+\newcommand{\stSlowaKluczoweEN}{brain–computer interface, BCI, electroencephalography, EEG,
+  steady-state visual evoked potentials, SSVEP, real-time signal processing, spatial
+  filtering, CCA, TRCA, machine learning, natural language processing, text prediction,
+  information transfer rate, ITR, assistive communication}
+\newcommand{\stSlowaKluczowePL}{interfejs mózg–komputer, BCI, elektroencefalografia, EEG,
+  wzrokowe potencjały wywołane stanu ustalonego, SSVEP, przetwarzanie sygnałów w czasie
+  rzeczywistym, filtracja przestrzenna, CCA, TRCA, uczenie maszynowe, przetwarzanie języka
+  naturalnego, predykcja tekstu, szybkość transferu informacji, ITR, komunikacja wspomagająca}
+\newcommand{\stRok}{2026}
+
+\input{glyphtounicode}\pdfgentounicode=1
+\usepackage[capitalise,noabbrev,nameinlink]{cleveref}
+\usepackage{csquotes}
+\usepackage{bm}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit}
+\usepackage{xurl}
+\usepackage[section]{placeins}
+\usepackage{flafter}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.7}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+\input{acronyms}
+\hypersetup{
+  pdftitle    = {\stTytulAng},
+  pdfauthor   = {\stAutor},
+  pdfsubject  = {Engineering thesis},
+  pdfkeywords = {\stSlowaKluczoweEN}
+}
+\input{title_page/form.tex}
+
+\frontmatter
+%check the current front page here:
+%https://wiz.pwr.edu.pl/en/students/thesis
+%and generate pdfs, and save in title_page folder.
+\begin{document}
+
+\input{title_page/title_pl.tex}
+\doublepage
+\input{title_page/title_en.tex}
+\doublepage
+% Add table of contents
+\pagestyle{tableOfContentStyle}
+% Add abstract
+\pagenumbering{Roman}
+\input{chapters/abstract.tex}
+\doublepage
+\tableofcontents
+\doublepage
+% Set page style
+\pagestyle{custom}
+\mainmatter
+
+% Create chapters:
+\input{chapters/01_introduction.tex}
+\input{chapters/02_background.tex}
+\input{chapters/03_system.tex}
+\input{chapters/04_processing.tex}
+\input{chapters/05_language.tex}
+\input{chapters/06_results.tex}
+\input{chapters/07_conclusions.tex}
+% Redefine plain for 1st bibliography page style
+\resetformatting
+% Please read :
+%https://www.overleaf.com/learn/latex/Bibliography_management_with_bibtex
+\pagestyle{bibliographyStyle}
+\bibliographystyle{abbrvnat}
+\bibliography{bibliography}
+
+\cleardoublepage
+\appendix
+\pagestyle{appendixStyle}
+\input{chapters/appendices.tex}
+
+% Add list of figures and tables
+\newpage
+\pagestyle{ListofFiguresStyle}
+\listoffigures
+\newpage
+\pagestyle{ListofTablesStyle}
+\listoftables
+\end{document}

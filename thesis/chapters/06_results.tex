@@ -1,10 +1,4 @@
-% Chapter 6 (thesis task 7).
-% Outline: all results: the comparison of methods on the Benchmark dataset, stimulus
-% timing measurements, results on own recordings and the choice of method and window,
-% the online copy-spelling experiment protocol, and the online results with and without
-% word prediction (accuracy, ITR, characters per minute).
-
-\chapter{Experiments and results}
+\Chapter{Experiments and results}
 \label{ch:results}
 
 In this chapter I present the results of the offline and online experiments. I first
@@ -31,7 +25,7 @@ and \citet{wang2017benchmark}, with \ac{eTRCA} performing better than \ac{TRCA} 
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\textwidth]{figures/benchmark_methods.pdf}
+  \includegraphics[width=\textwidth]{images/benchmark_methods.pdf}
   \caption{Accuracy and \acs*{ITR} against the window length on the six speller targets
     of the Benchmark dataset: mean over the 35 subjects, with a $\pm$SEM band.}
   \label{fig:benchmark-methods}
@@ -39,7 +33,7 @@ and \citet{wang2017benchmark}, with \ac{eTRCA} performing better than \ac{TRCA} 
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\textwidth]{figures/benchmark_40.pdf}
+  \includegraphics[width=\textwidth]{images/benchmark_40.pdf}
   \caption{As \cref{fig:benchmark-methods}, on all 40 targets of the Benchmark dataset.}
   \label{fig:benchmark-40}
 \end{figure}
@@ -82,7 +76,7 @@ dropped frames (22 of 27, against 69 of 74 without).
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\textwidth]{figures/timing.pdf}
+  \includegraphics[width=\textwidth]{images/timing.pdf}
   \caption{Display timing (\cref{sec:stimulus}): (a)~flip intervals during the flicker
     in each of my four sessions, calibration and online runs together; (b)~standard
     deviation of the flip intervals in each flicker test.}
@@ -107,18 +101,16 @@ comparison. The most likely reason is that my cap has dry
 electrodes and no parieto-occipital (PO) electrodes, which are important for recording
 the \ac{SSVEP}.
 
-% Methods against the window length, per session
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\textwidth]{figures/own_methods.pdf}
+  \includegraphics[width=0.95\textwidth]{images/own_methods.pdf}
   \caption{Accuracy and \acs*{ITR} against the window length in each of my sessions.}
   \label{fig:own-methods}
 \end{figure}
 
-% Own data against Benchmark: how much longer the cap needs
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\textwidth]{figures/own_vs_benchmark.pdf}
+  \includegraphics[width=\textwidth]{images/own_vs_benchmark.pdf}
   \caption{Accuracy against the window length in my sessions and in the Benchmark
     dataset (mean over the 35 subjects, with a $\pm$SEM band), for four of the methods.}
   \label{fig:own-vs-benchmark}
@@ -155,7 +147,7 @@ lie where the savings are close to their maximum.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\textwidth]{figures/ks_accuracy.pdf}
+  \includegraphics[width=\textwidth]{images/ks_accuracy.pdf}
   \caption{Selections per character in the simulated copy-spelling of the first 100
     phrases of the phrase set of \citet{mackenzie2003phrase}, against the accuracy of
     the simulated classifier: without suggestions, with the unigram model

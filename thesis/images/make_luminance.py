@@ -2,8 +2,8 @@
 fastest target during the first 0.3 s of the flicker.
 
 Run from the repository root:
-    .venv/bin/python thesis/figures/make_luminance.py
-Writes thesis/figures/luminance.pdf.
+    .venv/bin/python thesis/images/make_luminance.py
+Writes thesis/images/luminance.pdf.
 """
 
 from pathlib import Path

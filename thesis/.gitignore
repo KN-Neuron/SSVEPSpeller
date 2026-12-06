@@ -12,5 +12,7 @@
 *.tdo
 *.toc
 # The compiled thesis: rebuild it from the sources
+/main.pdf
 /thesis.pdf
+/_minted*/
 sources/

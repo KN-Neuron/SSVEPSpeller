@@ -1,20 +1,4 @@
-%%% List of abbreviations, with the acro package as in the faculty template.
-%%% Use \ac{KEY} in the text: the first use prints "long form (SHORT)", later uses print
-%%% "SHORT". \acp{KEY} = plural. \acs*{KEY} = short form only, without counting as the first
-%%% use (in acro, plain \acs{KEY} counts as the first use, unlike in the old acronym package).
-%%% Only the abbreviations used in the text are printed, sorted by their short form.
-%%% Compile a few times so the list and its page numbers settle.
-
 \RequirePackage{acro}
-
-% Width of the short-form column in the list (acro's lof style takes the list-of-figures
-% layout, 2.3em wide, which is too narrow for FB-eTRCA or SSVEP).
-\makeatletter
-\renewcommand*{\l@acro}{\@dottedtocline{1}{1.5em}{5.5em}}
-\makeatother
-
-%% Uważaj na formatowanie;
-%% Nie zapomnij o przecinkach
 
 \DeclareAcronym{ALS}{short = ALS, long = amyotrophic lateral sclerosis}
 \DeclareAcronym{API}{short = API, long = application programming interface}
@@ -40,26 +24,3 @@
 \DeclareAcronym{TRCA}{short = TRCA, long = task-related component analysis}
 \DeclareAcronym{MI}{short = MI, long = motor imagery}
 \DeclareAcronym{LSTM}{short = LSTM, long = long short-term memory}
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%% NIE RUSZAJ TEGO CO JEST NIŻEJ JEŚLI  %%%
-%% NIE ZNASZ ZBYT DOBRZE LATEX'A        %%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%% [thesis] Only change from the template: the heading is in English.
-\newcommand{\ShowAcronyms}[1]{
-  \begin{center}
-    {\Large\bfseries List of abbreviations \par}
-  \end{center}
-  \vspace{0.5em}
-
-  \ifboolexpr{
-      test {\ifstrequal{#1}{lof}} or
-      test {\ifstrequal{#1}{toc}} or
-      test {\ifstrequal{#1}{description}}
-    }{%
-      \printacronyms[sort=true, heading=none, template=#1]
-    }{%
-      \printacronyms[sort=true, heading=none, template=lof]
-     }%
-  \clearpage
-}

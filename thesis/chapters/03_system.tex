@@ -1,11 +1,4 @@
-% Chapter 3 (thesis tasks 2 and 3, part of 7).
-% Outline: the engineering part: requirements, hardware (BrainAccess cap with dry
-% electrodes, 120 Hz monitor), the two-process architecture connected by Lab Streaming
-% Layer, the flicker stimulus and its frame timing, the 6-target two-level speller
-% layout, the calibration protocol, EEG acquisition and recording, the online speller
-% loop, and how the system was tested without the cap.
-
-\chapter{System design and implementation}
+\Chapter{System design and implementation}
 \label{ch:system}
 
 This chapter covers what the system is supposed to do, how it is built, and how it was tested. It describes the
@@ -236,7 +229,7 @@ alpha rhythm of a relaxed subject may be mistaken for one of these targets.
 
 \begin{figure}[tb]
   \centering
-  \includegraphics[width=\textwidth]{figures/luminance.pdf}
+  \includegraphics[width=\textwidth]{images/luminance.pdf}
   \caption{Luminance of the slowest (8.0\,Hz) and the fastest (15.0\,Hz) target during
     the first 0.3\,s of the flicker. The dots are the gray levels the display shows
     on each refresh at 120\,Hz, the gray curve the sinusoid they sample.}
@@ -290,18 +283,12 @@ The system uses a two-level speller layout with six targets (\cref{fig:layout}).
 
 \begin{figure}[tb]
   \centering
-  \begin{subfigure}[t]{0.49\textwidth}
-    \centering
-    \includegraphics[width=\textwidth]{figures/speller_level1.png}
-    \caption{First level, cue on the suggestion group.}
-    \label{fig:layout-level1}
-  \end{subfigure}\hfill
-  \begin{subfigure}[t]{0.49\textwidth}
-    \centering
-    \includegraphics[width=\textwidth]{figures/speller_level2.png}
-    \caption{Second level, cue on the word FELL.}
-    \label{fig:layout-level2}
-  \end{subfigure}
+  \subfigure[First level, cue on the suggestion group.]{%
+    \includegraphics[width=0.49\textwidth]{images/speller_level1.png}%
+    \label{fig:layout-level1}}\hfill
+  \subfigure[Second level, cue on the word FELL.]{%
+    \includegraphics[width=0.49\textwidth]{images/speller_level2.png}%
+    \label{fig:layout-level2}}
   \caption{The speller during two consecutive gaze shifts of copy-spelling, with the
     transformer suggestions. The phrase to copy is at the top of the text box, the
     typed text below it, and the red frame cues the next target. Each square of the
@@ -388,7 +375,7 @@ event to the recorder; no backend runs during calibration (\cref{sec:architectur
 
 \begin{figure}[tb]
   \centering
-  \includegraphics[width=0.75\textwidth]{figures/calibration_cue.png}
+  \includegraphics[width=0.75\textwidth]{images/calibration_cue.png}
   \caption{The calibration \acs*{GUI} during the cue of a trial: the red frame marks the
     target of the trial, here 10.8\,Hz, and the squares are at rest. The frequency of
     each square is written on its side facing the centre (\cref{tab:targets}).
@@ -417,8 +404,7 @@ markers and their fields.
 
 \begin{figure}[tb]
   \centering
-  \begin{subfigure}{\textwidth}
-    \centering
+  \subfigure[Calibration trial: 2\,s cue, then 5\,s of flicker.]{\parbox{\textwidth}{\centering
     \begin{tikzpicture}[x=1.9cm, y=1cm,
         phase/.style={draw, minimum height=0.7cm, font=\footnotesize, inner sep=0pt},
         evt/.style={-{Stealth[length=1.8mm]}},
@@ -433,14 +419,14 @@ markers and their fields.
       \foreach \t in {0,...,7}
         \draw (\t,-0.1) -- (\t,-0.2) node[below, font=\scriptsize] {\t};
       \node[font=\scriptsize, anchor=west] at (7.1,-0.35) {s};
-    \end{tikzpicture}
-    \caption{Calibration trial: 2\,s cue, then 5\,s of flicker.}
-    \label{fig:trial-calibration}
-  \end{subfigure}
+    \end{tikzpicture}}%
+    \label{fig:trial-calibration}}
 
   \vspace{0.5cm}
-  \begin{subfigure}{\textwidth}
-    \centering
+  \subfigure[Online trial: 0.5\,s gaze shift, 2\,s of flicker,
+      the wait for the answer of the backend (dashed, as its length varies; at most
+      3\,s), and 0.5\,s of feedback. The cue marker is sent only when the next target is cued
+      in copy-spelling.]{\parbox{\textwidth}{\centering
     \begin{tikzpicture}[x=1.9cm, y=1cm,
         phase/.style={draw, minimum height=0.7cm, font=\footnotesize, inner sep=0pt},
         evt/.style={-{Stealth[length=1.8mm]}},
@@ -463,13 +449,8 @@ markers and their fields.
       \foreach \t in {0,1,2,3,4}
         \draw (\t,-0.1) -- (\t,-0.2) node[below left, font=\scriptsize] {\t};
       \node[font=\scriptsize, anchor=west] at (4.3,-0.35) {s};
-    \end{tikzpicture}
-    \caption{Online trial: 0.5\,s gaze shift, 2\,s of flicker,
-      the wait for the answer of the backend (dashed, as its length varies; at most
-      3\,s), and 0.5\,s of feedback. The cue marker is sent only when the next target is cued
-      in copy-spelling.}
-    \label{fig:trial-online}
-  \end{subfigure}
+    \end{tikzpicture}}%
+    \label{fig:trial-online}}
   \caption{Timeline of one trial with the markers the \acs*{GUI} sends (above the
     bars), on the same time scale.}
   \label{fig:trials}

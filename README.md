@@ -276,7 +276,7 @@ FORCE=1 scripts/run_analysis.sh own       # redo a step whose results exist
 The steps are `benchmark` (35 subjects, the 6 speller frequencies, ~25 min),
 `benchmark40` (all 40 targets, ~40 min), `own` (our own calibrations), `online` (the
 runs in `data/online_runs.csv`), `timing` (flip logs) and `figures`
-(`thesis/figures/make_results.py`). The recordings and latency used for the own
+(`thesis/images/make_results.py`). The recordings and latency used for the own
 sessions are set at the top of the script.
 
 ### Notebooks

@@ -8,8 +8,8 @@ captured at two consecutive selections: level 1 with the cue on the suggestion g
 then that group opened with the cue on the word.
 
 Run from the repository root on a virtual display (needs the nlp extra):
-    xvfb-run -s "-screen 0 1920x1200x24" .venv/bin/python thesis/figures/make_screenshots.py
-Writes thesis/figures/speller_level1.png, speller_level2.png and calibration_cue.png.
+    xvfb-run -s "-screen 0 1920x1200x24" .venv/bin/python thesis/images/make_screenshots.py
+Writes thesis/images/speller_level1.png, speller_level2.png and calibration_cue.png.
 """
 
 import sys

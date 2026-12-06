@@ -1,4 +1,4 @@
-"""Smoke tests for thesis/figures/make_results.py on small synthetic result tables."""
+"""Smoke tests for thesis/images/make_results.py on small synthetic result tables."""
 
 import importlib.util
 import subprocess
@@ -11,7 +11,7 @@ from ssvep import config
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location(
-    "make_results", ROOT / "thesis" / "figures" / "make_results.py"
+    "make_results", ROOT / "thesis" / "images" / "make_results.py"
 )
 make_results = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(make_results)
