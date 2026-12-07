@@ -206,23 +206,12 @@ class CausalLMScorer:
             word_ids.append(self.tokenizer.encode(word_text))
 
         with torch.inference_mode():
-            # 1. Read the context once. use_cache=True keeps the model's memory of it
-            #    (past_key_values); logits_to_keep=1 computes the next-token scores
-            #    only after the last context token, the only ones needed here.
             out = self.model(
                 torch.tensor([context_ids]), use_cache=True, logits_to_keep=1
             )
             after_context = torch.log_softmax(out.logits[0, -1], dim=-1)
-            # Every word's first token: straight from what follows the context.
-            # For one-token words (most common words) that is the whole score.
             scores = [after_context[ids[0]].item() for ids in word_ids]
 
-            # 2. The other tokens of the multi-token words, in one batch: one row per
-            #    such word (the cost grows with rows x length, so one-token words stay
-            #    out), each row continuing from its own copy of the context memory.
-            #    Input = every token but the last, padded with 0 on the right: a
-            #    position only sees what is before it, so padding never changes a real
-            #    token's score.
             multi = [i for i, ids in enumerate(word_ids) if len(ids) > 1]
             if multi:
                 longest = max(len(word_ids[i]) for i in multi)
@@ -230,9 +219,7 @@ class CausalLMScorer:
                 for row, i in enumerate(multi):
                     inputs[row, : len(word_ids[i]) - 1] = torch.tensor(word_ids[i][:-1])
                 past = out.past_key_values
-                past.batch_repeat_interleave(len(multi))  # in place: one copy per row
-                # The network body, then the output layer (one score per vocabulary
-                # token, ~half the cost) only at the real positions, not the padding
+                past.batch_repeat_interleave(len(multi))  
                 hidden = self.model.base_model(
                     inputs, past_key_values=past
                 ).last_hidden_state
@@ -241,9 +228,6 @@ class CausalLMScorer:
                     real[row, : len(word_ids[i]) - 1] = True
                 output_layer = self.model.get_output_embeddings()
                 log_probs = torch.log_softmax(output_layer(hidden[real]), dim=-1)
-                # hidden[real] lists the real positions row by row, left to right.
-                # Position j of a word is what follows its token j, so its token
-                # j + 1 is read there: the "p - 1" rule.
                 k = 0  # index into log_probs
                 for i in multi:
                     for j in range(1, len(word_ids[i])):

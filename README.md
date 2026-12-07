@@ -237,8 +237,6 @@ All scripts write to `results/` (`--name` sets the file stem).
 |---|---|
 | `compare_methods.py` | accuracy and ITR of every method against window length, with leave-one-block-out CV. `--data synthetic\|benchmark\|recording`. `--targets all` uses all 40 Benchmark targets. `--trial-ratio 0 --channel-ratio 0` switches artifact rejection off. |
 | `latency_sweep.py` | the same comparison at several window start times |
-| `cross_session.py` | trains on one recording and tests on another, for every pair |
-| `artifact_ratios.py` | the trial and channel ratios that artifact rejection uses, per subject |
 | `keystroke_savings.py` | copies the phrase set with the real speller, with and without suggestions, then again with simulated classifier errors |
 | `analyse_online.py` | accuracy, ITR, characters per minute and timing of every run in `data/online_runs.csv`. `--replay-latencies` re-classifies each run at other latencies. |
 | `analyse_timing.py` | dropped frames and flip-interval spread of flip logs |
@@ -248,7 +246,6 @@ Examples:
 ```bash
 .venv/bin/python scripts/compare_methods.py --data benchmark --subjects 1 2 3
 .venv/bin/python scripts/compare_methods.py --data benchmark --methods CCA FBCCA --windows 0.5 1 2 --name cca_fbcca
-.venv/bin/python scripts/cross_session.py --recordings A.npz B.npz --windows 1 2 3
 .venv/bin/python scripts/keystroke_savings.py --conditions none unigram gpt2
 .venv/bin/python scripts/analyse_online.py --runs data/online_runs.csv --replay-latencies 0.14 0.5
 ```
@@ -348,8 +345,6 @@ scripts/
   speller_gui.py         online speller GUI (--demo runs without a backend)
   compare_methods.py     offline comparison of the classifiers
   latency_sweep.py       comparison at several window start times
-  cross_session.py       train on one session, test on another
-  artifact_ratios.py     what artifact rejection sees
   keystroke_savings.py   simulated copy-spelling with and without suggestions
   analyse_online.py      results of the online runs
   analyse_timing.py      stimulus timing from the flip logs

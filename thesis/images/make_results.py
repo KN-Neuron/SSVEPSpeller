@@ -14,9 +14,6 @@ which ones it skipped. The figures, with the result tables they read:
     own_vs_benchmark   accuracy vs. window of four methods: Benchmark mean ± SEM and
                        every own session (benchmark_6.csv, own.csv)
     own_latency        accuracy vs. latency, per session and window (own_latency.csv)
-    artifact_ratios    every trial's artifact ratio per subject and session, with the
-                       rejection threshold (ratios_benchmark_trials.csv,
-                       ratios_own_trials.csv)
     timing             (a) flip intervals of the flicker in each session, (b) the
                        interval SD of every flicker test (timing.csv + the flip logs)
     filter_bank        frequency response of the band-pass and the five sub-bands
@@ -322,54 +319,6 @@ def fig_own_latency(results: Path):
     return fig
 
 
-def fig_artifact_ratios(results: Path):
-    bench = pd.read_csv(results / "ratios_benchmark_trials.csv")
-    own = pd.read_csv(results / "ratios_own_trials.csv")
-    labels = session_labels(own["subject"])
-    subjects = sorted(bench["subject"].unique(), key=lambda s: int(s.lstrip("S")))
-    sessions = sorted(labels, key=labels.get)
-    fig, axes = plt.subplots(
-        1,
-        2,
-        figsize=(WIDTH, 2.8),
-        sharey=True,
-        layout="constrained",
-        gridspec_kw={"width_ratios": [len(subjects), max(8, 4 * len(sessions))]},
-    )
-    rng = np.random.default_rng(0)  # jitter only, so the points don't overlap
-    for ax, table, names, ticks in [
-        (axes[0], bench, subjects, [s.lstrip("S") for s in subjects]),
-        (axes[1], own, sessions, [str(i + 1) for i in range(len(sessions))]),
-    ]:
-        for i, name in enumerate(names):
-            ratio = table.loc[table["subject"] == name, "ratio"].to_numpy()
-            x = i + rng.uniform(-0.25, 0.25, len(ratio))
-            ax.scatter(x, ratio, s=6, color=INK, alpha=0.5, linewidths=0)
-        ax.axhline(
-            config.MAX_TRIAL_PTP_RATIO, color=COLORS[1], linewidth=1, linestyle="--"
-        )
-        ax.set_xticks(range(len(names)), ticks)
-        ax.set_xlim(-0.7, len(names) - 0.3)
-        ax.set_yscale("log")
-        ax.grid(axis="x", visible=False)
-    axes[0].tick_params(axis="x", labelsize=6)
-    axes[0].set(xlabel="Benchmark subject", ylabel="Trial ratio (worst channel)")
-    axes[1].set(xlabel="Session")
-    axes[1].annotate(
-        f"threshold {config.MAX_TRIAL_PTP_RATIO:g}",
-        (len(sessions) - 0.3, config.MAX_TRIAL_PTP_RATIO),
-        xytext=(0, 3),
-        textcoords="offset points",
-        ha="right",
-        va="bottom",
-        color=COLORS[1],
-        fontsize=8,
-    )
-    axes[0].set_title("(a) Benchmark, 2 s window")
-    axes[1].set_title("(b) Own, 2 s")
-    return fig
-
-
 def fig_timing(results: Path):
     table = pd.read_csv(results / "timing.csv")
     sessions = table[table["kind"] != "flicker test"]
@@ -524,10 +473,6 @@ FIGURES = {
     "own_methods": (fig_own_methods, ["own.csv"]),
     "own_vs_benchmark": (fig_own_vs_benchmark, ["benchmark_6.csv", "own.csv"]),
     "own_latency": (fig_own_latency, ["own_latency.csv"]),
-    "artifact_ratios": (
-        fig_artifact_ratios,
-        ["ratios_benchmark_trials.csv", "ratios_own_trials.csv"],
-    ),
     "timing": (fig_timing, ["timing.csv"]),
     "filter_bank": (fig_filter_bank, []),
     "ks_accuracy": (fig_ks_accuracy, ["keystroke_savings_sim.csv"]),

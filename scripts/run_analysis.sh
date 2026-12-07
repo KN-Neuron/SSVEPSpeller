@@ -7,12 +7,11 @@
 #   FORCE=1 scripts/run_analysis.sh own     redo a step even if its results exist
 #
 # Steps (results go to results/, figures to thesis/images/):
-#   benchmark    35 Benchmark subjects, the 6 speller targets, all methods, with and
-#                without artifact rejection; artifact ratios               (~25 min)
+#   benchmark    35 Benchmark subjects, the 6 speller targets, all methods  (~25 min)
 #   benchmark40  35 subjects, all 40 targets, CCA/FBCCA/TRCA family: the check
 #                against Wang et al. 2017 and Nakanishi et al. 2018        (~90 min)
-#   own          the four own calibrations: methods vs. window, latency sweep,
-#                cross-session transfer, artifact ratios                   (~25 min)
+#   own          the four own calibrations: methods vs. window, latency
+#                sweep                                                     (~25 min)
 #   online       every online run (data/online_runs.csv), replayed at other
 #                latencies                                                  (~3 min)
 #   timing       flip logs of the own sessions (calibrations and the online runs of
@@ -48,14 +47,6 @@ step_benchmark() {
   if needed $OUT/benchmark_6.csv; then
     $PY scripts/compare_methods.py --data benchmark --subjects $SUBJECTS --name benchmark_6
   fi
-  if needed $OUT/benchmark_6_raw.csv; then
-    $PY scripts/compare_methods.py --data benchmark --subjects $SUBJECTS \
-      --trial-ratio 0 --channel-ratio 0 --name benchmark_6_raw
-  fi
-  if needed $OUT/ratios_benchmark_trials.csv; then
-    $PY scripts/artifact_ratios.py --data benchmark --subjects $SUBJECTS --window 2 \
-      --name ratios_benchmark
-  fi
 }
 
 step_benchmark40() {
@@ -72,23 +63,10 @@ step_own() {
     $PY scripts/compare_methods.py --data recording --recordings $SESSIONS \
       --latency $OWN_LATENCY --windows $windows --name own
   fi
-  if needed $OUT/own_raw.csv; then
-    $PY scripts/compare_methods.py --data recording --recordings $SESSIONS \
-      --latency $OWN_LATENCY --windows $windows --trial-ratio 0 --channel-ratio 0 \
-      --name own_raw
-  fi
   if needed $OUT/own_latency.csv; then
     $PY scripts/latency_sweep.py --recordings $SESSIONS \
       --latencies 0.14 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0 --windows 1 2 \
       --methods CCA FBCCA CCA-norm FBCCA-norm eTRCA FB-eTRCA --name own_latency
-  fi
-  if needed $OUT/cross_session.csv; then
-    $PY scripts/cross_session.py --recordings $SESSIONS --windows 1 2 3 \
-      --latencies $OWN_LATENCY $OWN_LATENCY $OWN_LATENCY $OWN_LATENCY --name cross_session
-  fi
-  if needed $OUT/ratios_own_trials.csv; then
-    $PY scripts/artifact_ratios.py --data recording --recordings $SESSIONS \
-      --latency $OWN_LATENCY --window 2 --name ratios_own
   fi
 }
 
