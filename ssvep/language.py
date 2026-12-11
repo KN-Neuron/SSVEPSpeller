@@ -219,7 +219,7 @@ class CausalLMScorer:
                 for row, i in enumerate(multi):
                     inputs[row, : len(word_ids[i]) - 1] = torch.tensor(word_ids[i][:-1])
                 past = out.past_key_values
-                past.batch_repeat_interleave(len(multi))  
+                past.batch_repeat_interleave(len(multi))
                 hidden = self.model.base_model(
                     inputs, past_key_values=past
                 ).last_hidden_state
