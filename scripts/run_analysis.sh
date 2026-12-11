@@ -1,12 +1,12 @@
 #!/bin/bash
-# Every analysis of the thesis results (Ch. 6), then the figures.
+# Every analysis of the thesis results (Ch. 6).
 #
 # Usage, from the repository root:
 #   scripts/run_analysis.sh                 all steps
 #   scripts/run_analysis.sh benchmark own   only these steps
 #   FORCE=1 scripts/run_analysis.sh own     redo a step even if its results exist
 #
-# Steps (results go to results/, figures to thesis/images/):
+# Steps (results go to results/):
 #   benchmark    35 Benchmark subjects, the 6 speller targets, all methods  (~25 min)
 #   benchmark40  35 subjects, all 40 targets, CCA/FBCCA/TRCA family: the check
 #                against Wang et al. 2017 and Nakanishi et al. 2018        (~90 min)
@@ -18,7 +18,6 @@
 #                the thesis) and the flicker tests up to them              (seconds)
 #   keystroke    copying the 500 phrases with and without suggestions, then
 #                100 phrases with simulated classifier errors               (~40 min)
-#   figures      thesis/images/make_results.py: every figure whose results exist
 # A step is skipped if its main result file exists, unless FORCE=1.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -99,15 +98,11 @@ step_keystroke() {
   fi
 }
 
-step_figures() {
-  $PY thesis/images/make_results.py
-}
-
 steps=("$@")
-[ ${#steps[@]} -eq 0 ] && steps=(benchmark benchmark40 own online timing keystroke figures)
+[ ${#steps[@]} -eq 0 ] && steps=(benchmark benchmark40 own online timing keystroke)
 for step in "${steps[@]}"; do
   case $step in
-    benchmark | benchmark40 | own | online | timing | keystroke | figures)
+    benchmark | benchmark40 | own | online | timing | keystroke)
       echo "=== $step ==="; "step_$step" ;;
     *) echo "Unknown step: $step"; exit 1 ;;
   esac

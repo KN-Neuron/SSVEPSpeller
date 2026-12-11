@@ -272,9 +272,9 @@ FORCE=1 scripts/run_analysis.sh own       # redo a step whose results exist
 
 The steps are `benchmark` (35 subjects, the 6 speller frequencies, ~25 min),
 `benchmark40` (all 40 targets, ~40 min), `own` (our own calibrations), `online` (the
-runs in `data/online_runs.csv`), `timing` (flip logs) and `figures`
-(`thesis/images/make_results.py`). The recordings and latency used for the own
-sessions are set at the top of the script.
+runs in `data/online_runs.csv`), `timing` (flip logs) and `keystroke` (copy-spelling
+simulations). The recordings and latency used for the own sessions are set at the top
+of the script.
 
 ### Notebooks
 
@@ -348,10 +348,9 @@ scripts/
   keystroke_savings.py   simulated copy-spelling with and without suggestions
   analyse_online.py      results of the online runs
   analyse_timing.py      stimulus timing from the flip logs
-  run_analysis.sh        every analysis step, then the figures
+  run_analysis.sh        every analysis step
 notebooks/           exploring Benchmark, CCA and FBCCA
 tests/               pytest, on synthetic data. Tests that need the Benchmark files are skipped without them.
-thesis/              LaTeX source of the thesis
 ```
 
 ## Development
